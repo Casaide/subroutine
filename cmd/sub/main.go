@@ -165,7 +165,7 @@ func cli(ctx context.Context, argv []string, stdout, stderr io.Writer) int {
 				fmt.Fprintf(stderr, "sub: %s: %v\n", f, err)
 				return 1
 			}
-			fmt.Fprintln(stdout, syntax.String(h.Cat, d))
+			fmt.Fprintln(stdout, syntax.Highlight(syntax.String(h.Cat, d), coloursFor(stdout)))
 		}
 		return 0
 	case "run", "try":
@@ -178,7 +178,9 @@ func cli(ctx context.Context, argv []string, stdout, stderr io.Writer) int {
 		v, err := first.Give(ctx, a, caller)
 		if try != nil {
 			for _, w := range try.Would {
-				fmt.Fprintln(stdout, "would", w)
+				st := styleFor(stdout)
+				verb, rest, _ := strings.Cut(w, " ")
+				fmt.Fprintf(stdout, "%swould%s %s %s\n", st.Dim, st.Reset, syntax.Highlight(verb, coloursFor(stdout)), rest)
 			}
 		}
 		if err != nil {

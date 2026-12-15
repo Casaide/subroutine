@@ -12,6 +12,7 @@ import (
 	"github.com/casaide/subroutine/diag"
 	"github.com/casaide/subroutine/host"
 	"github.com/casaide/subroutine/routine"
+	"github.com/casaide/subroutine/syntax"
 )
 
 // diagnose finds what stops the draft running. When something does, the steps before the
@@ -79,4 +80,13 @@ func isTerminal(w io.Writer) bool {
 	}
 	st, err := f.Stat()
 	return err == nil && st.Mode()&os.ModeCharDevice != 0
+}
+
+// coloursFor colours the one-line syntax where styleFor would colour diagnostics.
+func coloursFor(w io.Writer) syntax.Colours {
+	if styleFor(w) == diag.Plain {
+		return syntax.Colours{}
+	}
+	return syntax.Colours{Verb: "\x1b[1;36m", Own: "\x1b[1;35m", Flow: "\x1b[1;33m", Name: "\x1b[1m",
+		Ref: "\x1b[34m", Label: "\x1b[2m", Str: "\x1b[32m", Lit: "\x1b[35m", Punct: "\x1b[2m", Reset: "\x1b[0m"}
 }

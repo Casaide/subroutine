@@ -88,24 +88,42 @@ func main() {
 // wrap breaks a long pseudo-code line at its › joins, so a picture stays readable.
 func wrap(l string) []string {
 	const width = 96
-	if len([]rune(sgr.ReplaceAllString(l, ""))) <= width || !strings.Contains(l, " › ") {
+	visible := func(s string) int { return len([]rune(sgr.ReplaceAllString(s, ""))) }
+	if visible(l) <= width {
+		return []string{l}
+	}
+	seps := joinRE.FindAllStringIndex(l, -1)
+	if len(seps) == 0 {
 		return []string{l}
 	}
 	var out []string
-	cur := ""
-	for i, part := range strings.Split(l, " › ") {
-		next := part
-		if i > 0 {
-			next = cur + " › " + part
+	start, cut := 0, -1 // cut: the end of the last join that still fit
+	for _, m := range seps {
+		if visible(l[start:m[0]]) > width && cut > start {
+			out = append(out, strings.TrimRight(l[start:cut], " "))
+			l = l[:cut] + "    " + l[cut:]
+			start = cut
+			// indices after the insert shift by 4
+			for i := range seps {
+				if seps[i][0] >= cut {
+					seps[i][0] += 4
+					seps[i][1] += 4
+				}
+			}
+			m = []int{m[0] + 4, m[1] + 4}
 		}
-		if i > 0 && len([]rune(sgr.ReplaceAllString(next, ""))) > width {
-			out = append(out, cur+" ›")
-			next = "    " + part
-		}
-		cur = next
+		cut = m[1]
 	}
-	return append(out, cur)
+	if visible(l[start:]) > width && cut > start {
+		out = append(out, strings.TrimRight(l[start:cut], " "))
+		start = cut
+		l = l[:cut] + "    " + l[cut:]
+	}
+	return append(out, l[start:])
 }
+
+// joinRE is one › join, with whatever colour codes surround it.
+var joinRE = regexp.MustCompile(`(?:\x1b\[[0-9;]*m)*›(?:\x1b\[[0-9;]*m)* `)
 
 type run struct {
 	text, fg    string

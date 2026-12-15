@@ -33,13 +33,13 @@ It's a proper language underneath rather than a toy: params, names, conditions, 
 
 A few rules fell out of that, and the code sticks to them:
 
-| Rule | What it means in practice |
-| :-- | :-- |
-| 🧱 **Every routine is built on lower ones** | You can open anything and see what it's made of, down to plugin verbs. Nothing skips a level. |
-| 🔌 **Everything is a plugin** | `list.where`, `rand.int` and `volume.clean` all arrive the same way, as a manifest and a verb. Add a plugin and you've added words to the language. |
-| ✍️ **One syntax** | What an app shows, what `sub say` prints and what you type are the same line. CUE is just how it's stored and checked. |
-| 🧪 **Effects are only plugin verbs** | Every verb says whether it reads or acts, which is what makes `try` (reads for real, acts only described) and rehearsals possible. |
-| 🩺 **Errors are for people** | Mistakes come back like a good compiler's: where, what, and a fix you can apply. The same diagnostics drive the fixes an app offers. |
+| Rule | What it means | Why |
+| :-- | :-- | :-- |
+| 🧱 **Every routine is built on lower ones** | You can open anything and see what it's made of, down to plugin verbs, and nothing skips a level. | If you can't see inside something you can't trust it or fix it, and a person (or an AI) learns the vocabulary one level at a time. |
+| 🔌 **Everything is a plugin** | `list.where`, `rand.int` and `volume.clean` all arrive the same way, as a manifest and a verb. | The language stays small and nothing is special. Adding a capability never needs a new release of Subroutine or of the app on top. |
+| ✍️ **One syntax** | What an app shows, what `sub say` prints and what you type are the same line, and CUE is just how it's stored and checked. | Two notations drift apart, and then someone who learnt one can't read the other. |
+| 🧪 **Effects only happen in plugin verbs** | Every verb says whether it reads or acts. | Once effects can't hide, a routine can be tried for real with its acts held back, and rehearsed against fakes. Neither works in a language where any line might touch the world. |
+| 🩺 **Errors are for people** | Mistakes come back like a good compiler's, with where, what, and a fix. | The same diagnostics feed the fixes an app offers as keys, and they're what lets Claude correct its own routines without a person in the loop. |
 
 ## Install
 
@@ -57,7 +57,13 @@ A plugin is an executable. Called with `manifest` it prints what it offers, in C
   <img src="docs/demo-plugin.svg" alt="A recorded terminal: the last lines of a shell plugin that prints a CUE manifest for weather.now, then sub run calls weather.now for Lisbon and gets back the city, 21 degrees and a clear sky" width="820">
 </p>
 
-The weather's made up, obviously. The point is that the manifest is all Subroutine needs: from then on `weather.now` is checked, typed and offered like the built-in verbs. A plugin that exits with 75 is saying "that system's away right now", which gets reported as away rather than as a broken plugin, because in a house full of devices something is always off. Go programs can also register plugins in-process, which is how the built-in `num`, `text`, `list`, `map`, `time` and `rand` work.
+The weather's made up, obviously. The manifest is all Subroutine needs: from then on `weather.now` is checked, typed and offered like the built-in verbs.
+
+**Why executables and JSON?** Because then a plugin can be written in anything, by anyone, including Claude in one go, and it runs as its own process so a crashing plugin can't take the routine host down with it. Go programs can also register plugins in-process when starting a process is too slow (a phone app, say), which is how the built-in `num`, `text`, `list`, `map`, `time` and `rand` work. It's the same contract either way.
+
+**Why CUE for manifests?** Because a param's type in CUE can carry its limits as well (`int & >0 & <=50`, `string & !=""`, a default with `| *90`), and the checker uses those to refuse a bad routine before it runs, or to offer only valid choices on a screen. JSON is valid CUE, so a plugin that would rather print JSON can.
+
+**Why exit code 75?** It's `EX_TEMPFAIL` from BSD's `sysexits.h`: "try again later". A plugin uses it to say "that system's away right now", which gets reported as away rather than as a broken plugin, because in a house full of devices something is always switched off.
 
 ## Routines are built on routines
 
@@ -91,7 +97,9 @@ steps: [
 ]
 ```
 
-`sub say` prints each one as the line an app would show, where every `›` part is one key. `sub try` runs the reads for real and only describes the acts, so you can point a new routine at a real system and see what it would do before it does anything:
+`sub say` prints each one as the line an app would show, where every `›` part is one key. `sub run` runs it, and `sub try` runs the reads for real but only describes the acts.
+
+**Why try?** Because the first time you run something that deletes, moves or switches off, you want to see the list before it happens, against the real system and not a guess. It only works because every verb declares whether it reads or acts; a shell script can't offer it, since any line might do anything.
 
 <p align="center">
   <img src="docs/demo-routines.svg" alt="A recorded terminal: sub say prints both routines as one-line pseudo-code; sub run lists Media at 94 percent and Photos at 71 as a table; sub try shows it would clean media and photos without cleaning anything" width="820">
@@ -99,7 +107,9 @@ steps: [
 
 ## Mistakes say how to fix them
 
-Nothing runs until the whole routine checks: every verb exists, every param is given and fits its type, and every `$name` is in scope. When something's wrong you get told where, why, and what would fix it. An app shows the same fixes as keys you can press.
+Nothing runs until the whole routine checks: every verb exists, every param is given and fits its type, and every `$name` is in scope. When something's wrong you get told where, why, and what would fix it.
+
+**Why check it all up front?** A routine that fails halfway through has already done half of what it does, and in the real world that half might be the lights off and the heating not on. The diagnostics come from the library rather than the CLI, so an app shows the same fixes as keys you can press, and Claude gets the same "help:" line a person does.
 
 <p align="center">
   <img src="docs/demo-diagnostics.svg" alt="A recorded terminal: weather.now called with town instead of city gives two compiler-style errors with carets under the problem, a note listing the params it takes, and help suggesting city" width="820">
@@ -126,13 +136,19 @@ rules: {
 }
 ```
 
-Every situation runs with every seed (20 by default) on a virtual clock, so a failure names its seed and replays exactly. The second run below is [`examples/bugs/tidy.cue`](examples/bugs/tidy.cue), a tidy that forgets to ask which disks are full, and the rehearsal catches it cleaning a disk with plenty of room:
+The second run below is [`examples/bugs/tidy.cue`](examples/bugs/tidy.cue), a tidy that forgets to ask which disks are full, and the rehearsal catches it cleaning a disk with plenty of room:
 
 <p align="center">
   <img src="docs/demo-rehearse.svg" alt="A recorded terminal: sub test passes three rules over 60 runs; then the broken tidy fails leaves-room in the all-fine situation on seeds 1, 2 and 3" width="820">
 </p>
 
-The rules are written in [evidently](https://github.com/drache93/evidently)'s check language, so a rule can't pass vacuously: "never cleaned the system disk" proves nothing if nothing was cleaned at all, and it'll say so rather than go green.
+A few decisions in there, and why:
+
+- **Twins are written in Subroutine.** A twin is just verbs made of steps, with some state. Nobody has to learn a mocking library, and whoever wrote the routine can write its twin in the same words.
+- **Every situation runs with every seed** (20 by default). Faults land at a moment the seed picks, so one test explores many orderings, and a failure names its seed and replays exactly. Flaky real-world bugs (the NAS drops off halfway through a loop) become a seed you can rerun until it's fixed.
+- **Time is virtual.** In a rehearsal `time.wait` moves a virtual clock instead of sleeping, so a routine that waits an hour between checks is rehearsed in milliseconds, and `time.now` gives the same answer for the same seed.
+- **Tests watch events, not return values.** A routine's job is what it did to the world, so twins record what happened (`volume.cleaned`) and rules judge that. The scenario asserts nothing itself, which means nobody can make a test pass by checking less.
+- **No vacuous passes.** The rules are [evidently](https://github.com/drache93/evidently)'s check language, so "never cleaned the system disk" proves nothing if nothing was cleaned at all, and it says so instead of going green.
 
 ## How it fits together
 
@@ -158,6 +174,22 @@ v, err := r.Give(ctx, map[string]any{"over": 60}, h) // run it; v is what it giv
 | `host` | built-ins plus executable plugins, and `try` |
 | `sim`, `suite` | twins, faults, seeded worlds, rehearsals and test files |
 | `cmd/sub` | the CLI: `check`, `fmt`, `say`, `run`, `try`, `test` |
+
+## What else is out there
+
+Plenty of tools automate things, and we borrowed from most of them. None of them quite does what we needed, which was something a person could build on a phone, that a program could check, that an AI could write, and that could be tested properly before it touched anything.
+
+| | What it's great at | Where it falls short for this |
+| :-- | :-- | :-- |
+| **Home Assistant automations** | Huge device coverage, triggers, conditions and actions, scripts you can call | YAML config rather than a language that grows: no types across a whole automation, no way to rehearse one against faults before it runs |
+| **Node-RED, n8n** | Wiring services together visually, with code nodes when you need them | Flows are graphs of untyped messages; they're hard to test, and a canvas of boxes doesn't fit a phone |
+| **Apple Shortcuts, Tasker** | The closest in spirit: actions from apps, combined into new actions, on the phone | Tied to one platform, no text form you can diff and review, no tests |
+| **IFTTT, Zapier** | Trigger-to-action glue between cloud services | Shallow by design (little composition, no recursion), and it all runs on someone else's servers |
+| **Scratch, Blockly** | Showing that people who don't program can still compose programs | Built for drag and drop with a mouse, and for programs that live on a screen rather than ones that act on the world |
+| **Bash, Python** | Anything at all | Any line can do anything, so there's no honest "try", no rehearsal, and nothing an app can offer as keys |
+| **Temporal and other workflow engines** | Durable, retryable workflows for back-end systems | Code-first and heavy; for engineers running services, not people running their lives |
+
+The testing side comes from a different family: seeded deterministic simulation (as used for distributed databases), property-based testing, and [evidently](https://github.com/drache93/evidently)'s executable contracts.
 
 ## Does any of this make sense?
 
