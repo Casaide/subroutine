@@ -269,7 +269,7 @@ func details(err error) string {
 type Routine struct {
 	Name   string
 	Title  string
-	Place  string // "station", "bar", "readout", "filter" or ""
+	Place  string // "filter", "collection", a host's own word, or ""
 	Order  int
 	Role   string        // the least role that sees it, or "" for everyone
 	On     string        // the entity it is offered on, or a filter narrows
@@ -351,10 +351,10 @@ func (c *Catalog) build(f *ast.File, lib *Set) (*Routine, error) {
 	if r.steps, err = parseSteps(raw, "steps"); err != nil {
 		return nil, fmt.Errorf("routine %s: %w", r.Name, err)
 	}
-	if r.Place == "station" {
-		// A station's button over a verb no adapter here offers is left off, and so is one
-		// that runs a routine this person doesn't have (or that is left out); the station
-		// stays, unless that leaves it with nothing.
+	if r.Placed() {
+		// A placed routine's step over a verb no adapter here offers is left off, and so is
+		// one that runs a routine this caller doesn't have (or that is left out); the
+		// routine stays, unless that leaves it with nothing.
 		var kept []step
 		var gone []string
 		for _, st := range r.steps {
@@ -572,6 +572,12 @@ func (r *Routine) Remove(ctx context.Context, item map[string]any, caller Caller
 		}
 	}
 	return fmt.Errorf("%s is not on %s", id, r.Title)
+}
+
+// Placed reports whether the routine has a host's place: not a filter or a collection,
+// whose places mean something to the language.
+func (r *Routine) Placed() bool {
+	return r.Place != "" && r.Place != "filter" && r.Place != "collection"
 }
 
 // CanRemove reports whether a collection can take an item off.

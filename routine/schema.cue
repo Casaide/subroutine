@@ -46,9 +46,9 @@ package helm
 	wait?: bool
 	// on: the entity whose items it is offered on, when not its own ("Add item" on a page).
 	on?: #Name
-	// role is the least role that may call the verb: "admin" for the house's machinery.
-	// Without it every member of the household may.
-	role?: "member" | "admin"
+	// role is a word the host that runs the verb checks before it does ("admin", say).
+	// The language gives it no meaning: who may do what is the host's to say.
+	role?: #Name
 	// row offers an item verb on each row of a list too, not only on the item's card:
 	// what is done to many items in a row, like Ack on alerts.
 	row?: bool
@@ -214,17 +214,18 @@ package helm
 #Routine: {
 	name:  #ID
 	title: string
-	// place puts a routine on screen: a station in the station column (in order), the
-	// alert bar, or a header readout. Without it the routine is reached from Routines.
-	// A filter narrows every list of its on entity to the items whose ids it gives.
+	// place is where the routine belongs. Two places mean something to the language:
+	// a filter narrows every list of its on entity to the items whose ids it gives.
 	// A collection is a set of items kept somewhere: its steps read it, ids are the items
 	// on it, add puts the item on and remove ($entry is its entry in what was read) takes
 	// it off. Cards offer it as a toggle; lists of its on entity narrow to it, as a filter.
-	place?: "station" | "bar" | "readout" | "filter" | "collection"
+	// Any other word is the host's: an app that shows routines puts the ones it knows
+	// where it likes (in order), and a placed routine keeps only the steps whose verbs
+	// are here. Without a place the routine is only run by name.
+	place?: "filter" | "collection" | #Name
 	order?: int
-	// role is the least role that sees the routine: its station, its presses, its chips.
-	// Without it, everyone whose role allows one of its verbs does.
-	role?: "member" | "admin"
+	// role is a word the host checks before it offers the routine, as a verb's role.
+	role?: #Name
 	// on offers the routine on every item of that entity, as a press on its card, the way
 	// a verb's item does. item names what the item is called in the steps ("$film.title"):
 	// the whole item, as its list gave it. A filter has on and ids, and no item.
