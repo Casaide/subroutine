@@ -53,6 +53,12 @@ func NewIn(ctx context.Context, dir string, w parts.World, extra ...[]byte) (*Ho
 		manifests = append(manifests, m)
 	}
 	if dir != "" {
+		// plugins run in their own folder, so a relative one is made absolute first
+		abs, err := filepath.Abs(dir)
+		if err != nil {
+			return nil, err
+		}
+		dir = abs
 		entries, err := os.ReadDir(dir)
 		if err != nil {
 			return nil, err

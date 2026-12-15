@@ -269,20 +269,28 @@ func testFiles(ctx context.Context, files []string, plugins string, seeds int, s
 		fmt.Fprintln(stderr, "sub:", err)
 		return 1
 	}
+	st := styleFor(stdout)
 	for _, v := range rep.Verdicts {
-		fmt.Fprintf(stdout, "%s %s: %s\n", v.Status, v.ID, v.Title)
+		col := st.Warn
+		switch v.Status {
+		case "pass":
+			col = st.Green
+		case "fail":
+			col = st.Err
+		}
+		fmt.Fprintf(stdout, "%s%s%s %s%s%s: %s\n", col, v.Status, st.Reset, st.Bold, v.ID, st.Reset, v.Title)
 		if v.Reason != "" {
 			fmt.Fprintf(stdout, "  %s\n", v.Reason)
 		}
 		for i, f := range v.Failures {
 			if i == 3 {
-				fmt.Fprintf(stdout, "  and %d more\n", len(v.Failures)-3)
+				fmt.Fprintf(stdout, "  %sand %d more%s\n", st.Dim, len(v.Failures)-3, st.Reset)
 				break
 			}
-			fmt.Fprintf(stdout, "  %s seed %d: %s: %s\n", f.Scenario, f.Seed, f.Clause, f.Reason)
+			fmt.Fprintf(stdout, "  %s%s seed %d%s: %s: %s\n", st.Blue, f.Scenario, f.Seed, st.Reset, f.Clause, f.Reason)
 		}
 	}
-	fmt.Fprintf(stdout, "%d runs, %d rules\n", len(rep.Runs), len(rep.Verdicts))
+	fmt.Fprintf(stdout, "%s%d runs, %d rules%s\n", st.Dim, len(rep.Runs), len(rep.Verdicts), st.Reset)
 	if !rep.Green() {
 		return 1
 	}

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="710" height="356" viewBox="0 0 710 356" role="img" aria-label="a plugin in shell">
+<style>text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace;font-size:14px;white-space:pre}.l{opacity:0;animation:in .25s ease-out forwards}@keyframes in{to{opacity:1}}@media (prefers-reduced-motion:reduce){.l{animation:none;opacity:1}}</style>
+<rect width="710" height="356" rx="10" fill="#120D0B" stroke="#33261F"/>
+<path d="M0 10 A10 10 0 0 1 10 0 H700 A10 10 0 0 1 710 10 V24 H0 Z" fill="#1B1412"/>
+<path d="M16 8 H38 L32 16 H10 Z" fill="#E8785A"/>
+<path d="M46 8 H68 L62 16 H40 Z" fill="#F2B33D"/>
+<path d="M76 8 H98 L92 16 H70 Z" fill="#5CC8C0"/>
+<text x="355" y="16.5" fill="#8A7A6C" text-anchor="middle" style="font-size:12px">a plugin in shell</text>
+<text class="l" style="animation-delay:0.60s" x="18" y="47.0" xml:space="preserve"><tspan fill="#EFE6DA" fill-opacity="0.6">$ </tspan><tspan fill="#EFE6DA" font-weight="700">tail -n 8 plugins/weather</tspan></text>
+<text class="l" style="animation-delay:0.65s" x="18" y="66.0" xml:space="preserve"><tspan fill="#EFE6DA">  cat &lt;&lt;&#39;CUE&#39;</tspan></text>
+<text class="l" style="animation-delay:0.70s" x="18" y="85.0" xml:space="preserve"><tspan fill="#EFE6DA">name: &#34;weather&#34;, version: &#34;0.1.0&#34;</tspan></text>
+<text class="l" style="animation-delay:0.75s" x="18" y="104.0" xml:space="preserve"><tspan fill="#EFE6DA">verbs: &#34;weather.now&#34;: {title: &#34;Weather now&#34;, tier: &#34;read&#34;, params: city: string}</tspan></text>
+<text class="l" style="animation-delay:0.80s" x="18" y="123.0" xml:space="preserve"><tspan fill="#EFE6DA">CUE</tspan></text>
+<text class="l" style="animation-delay:0.85s" x="18" y="142.0" xml:space="preserve"><tspan fill="#EFE6DA">  exit 0</tspan></text>
+<text class="l" style="animation-delay:0.90s" x="18" y="161.0" xml:space="preserve"><tspan fill="#EFE6DA">fi</tspan></text>
+<text class="l" style="animation-delay:0.95s" x="18" y="180.0" xml:space="preserve"><tspan fill="#EFE6DA">city=$(sed -n &#39;s/.*&#34;city&#34;: *&#34;\([^&#34;]*\)&#34;.*/\1/p&#39;)</tspan></text>
+<text class="l" style="animation-delay:1.00s" x="18" y="199.0" xml:space="preserve"><tspan fill="#EFE6DA">echo &#34;{\&#34;city\&#34;: \&#34;$city\&#34;, \&#34;celsius\&#34;: 21, \&#34;sky\&#34;: \&#34;clear\&#34;}&#34;</tspan></text>
+<text class="l" style="animation-delay:1.05s" x="18" y="218.0" xml:space="preserve"></text>
+<text class="l" style="animation-delay:1.65s" x="18" y="237.0" xml:space="preserve"><tspan fill="#EFE6DA" fill-opacity="0.6">$ </tspan><tspan fill="#EFE6DA" font-weight="700">sub run -plugins plugins &#39;weather.now city: &#34;Lisbon&#34;&#39;</tspan></text>
+<text class="l" style="animation-delay:1.70s" x="18" y="256.0" xml:space="preserve"><tspan fill="#EFE6DA" font-weight="700">{</tspan></text>
+<text class="l" style="animation-delay:1.75s" x="18" y="275.0" xml:space="preserve"><tspan fill="#EFE6DA">  </tspan><tspan fill="#9DB2D9" font-weight="700">&#34;celsius&#34;</tspan><tspan fill="#EFE6DA">: </tspan><tspan fill="#5CC8C0">21</tspan><tspan fill="#EFE6DA">,</tspan></text>
+<text class="l" style="animation-delay:1.80s" x="18" y="294.0" xml:space="preserve"><tspan fill="#EFE6DA">  </tspan><tspan fill="#9DB2D9" font-weight="700">&#34;city&#34;</tspan><tspan fill="#EFE6DA">: </tspan><tspan fill="#8CC9A0">&#34;Lisbon&#34;</tspan><tspan fill="#EFE6DA">,</tspan></text>
+<text class="l" style="animation-delay:1.85s" x="18" y="313.0" xml:space="preserve"><tspan fill="#EFE6DA">  </tspan><tspan fill="#9DB2D9" font-weight="700">&#34;sky&#34;</tspan><tspan fill="#EFE6DA">: </tspan><tspan fill="#8CC9A0">&#34;clear&#34;</tspan></text>
+<text class="l" style="animation-delay:1.90s" x="18" y="332.0" xml:space="preserve"><tspan fill="#EFE6DA" font-weight="700">}</tspan></text>
+</svg>

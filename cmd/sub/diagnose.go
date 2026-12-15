@@ -60,7 +60,8 @@ func failedAt(err error) (diag.Diagnostic, bool) {
 		Message: m[2], Label: "failed here"}, true
 }
 
-// styleFor colours what goes to a terminal, unless NO_COLOR says not to.
+// styleFor colours what goes to a terminal (or anywhere, with FORCE_COLOR=1), unless
+// NO_COLOR says not to.
 func styleFor(w io.Writer) diag.Style {
 	if isTerminal(w) && os.Getenv("NO_COLOR") == "" {
 		return diag.ANSI
@@ -69,6 +70,9 @@ func styleFor(w io.Writer) diag.Style {
 }
 
 func isTerminal(w io.Writer) bool {
+	if f := os.Getenv("FORCE_COLOR"); f != "" && f != "0" {
+		return true
+	}
 	f, ok := w.(*os.File)
 	if !ok {
 		return false

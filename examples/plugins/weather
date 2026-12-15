@@ -1,0 +1,12 @@
+#!/bin/sh
+# A whole Subroutine plugin. Asked for its manifest, it says what it offers;
+# otherwise it reads one call as JSON on stdin and answers with JSON.
+if [ "$1" = manifest ]; then
+  cat <<'CUE'
+name: "weather", version: "0.1.0"
+verbs: "weather.now": {title: "Weather now", tier: "read", params: city: string}
+CUE
+  exit 0
+fi
+city=$(sed -n 's/.*"city": *"\([^"]*\)".*/\1/p')
+echo "{\"city\": \"$city\", \"celsius\": 21, \"sky\": \"clear\"}"
