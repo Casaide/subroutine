@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <b>A small language for doing things in the real world, built from smaller routines all the way down to plugins.</b><br>
-  Check it before it runs, try it without side effects, and rehearse it against fakes with seeded faults.
+  <b>Automate anything from your phone or your terminal, and see exactly what it'll do before it does it.</b><br>
+  Plugins in any language, routines you build from them, and tests that rehearse it all against fakes.
 </p>
 
 <p align="center">
