@@ -1,0 +1,2155 @@
+{
+ "proof": "0.1.0",
+ "parse": [
+  {
+   "ast": [
+    {
+     "kind": "forall",
+     "anchor": {
+      "type": "run.queued",
+      "fields": [
+       {
+        "key": "run",
+        "value": {
+         "kind": "var",
+         "name": "r"
+        }
+       },
+       {
+        "key": "device",
+        "value": {
+         "kind": "var",
+         "name": "d"
+        }
+       }
+      ],
+      "actor": null
+     },
+     "where": {
+      "type": "device.offline",
+      "fields": [
+       {
+        "key": "device",
+        "value": {
+         "kind": "var",
+         "name": "d"
+        }
+       }
+      ],
+      "actor": null
+     },
+     "body": [
+      {
+       "kind": "never",
+       "pattern": {
+        "type": "run.started",
+        "fields": [
+         {
+          "key": "run",
+          "value": {
+           "kind": "var",
+           "name": "r"
+          }
+         }
+        ],
+        "actor": null
+       },
+       "until": {
+        "type": "device.online",
+        "fields": [
+         {
+          "key": "device",
+          "value": {
+           "kind": "var",
+           "name": "d"
+          }
+         }
+        ],
+        "actor": null
+       },
+       "line": 11,
+       "text": "never run.started {run: $r} until device.online {device: $d}"
+      },
+      {
+       "kind": "once",
+       "pattern": {
+        "type": "run.started",
+        "fields": [
+         {
+          "key": "run",
+          "value": {
+           "kind": "var",
+           "name": "r"
+          }
+         }
+        ],
+        "actor": {
+         "kind": "var",
+         "name": "d"
+        }
+       },
+       "line": 12,
+       "text": "once run.started {run: $r} on $d"
+      },
+      {
+       "kind": "expect",
+       "pattern": {
+        "type": "run.done",
+        "fields": [
+         {
+          "key": "run",
+          "value": {
+           "kind": "var",
+           "name": "r"
+          }
+         },
+         {
+          "key": "ok",
+          "value": {
+           "kind": "lit",
+           "value": true
+          }
+         }
+        ],
+        "actor": null
+       },
+       "line": 13,
+       "text": "expect run.done {run: $r, ok: true}"
+      },
+      {
+       "kind": "before",
+       "first": {
+        "type": "run.taken",
+        "fields": [
+         {
+          "key": "run",
+          "value": {
+           "kind": "var",
+           "name": "r"
+          }
+         }
+        ],
+        "actor": null
+       },
+       "then": {
+        "type": "run.started",
+        "fields": [
+         {
+          "key": "run",
+          "value": {
+           "kind": "var",
+           "name": "r"
+          }
+         }
+        ],
+        "actor": null
+       },
+       "line": 14,
+       "text": "run.taken {run: $r} before run.started {run: $r}"
+      },
+      {
+       "kind": "count",
+       "pattern": {
+        "type": "run.started",
+        "fields": [
+         {
+          "key": "run",
+          "value": {
+           "kind": "var",
+           "name": "r"
+          }
+         }
+        ],
+        "actor": null
+       },
+       "op": "<=",
+       "n": 1,
+       "line": 15,
+       "text": "count run.started {run: $r} <= 1"
+      }
+     ],
+     "line": 10,
+     "text": "forall run.queued {run: $r, device: $d} where device.offline {device: $d}:"
+    },
+    {
+     "kind": "never",
+     "pattern": {
+      "type": "*",
+      "fields": [
+       {
+        "key": "peer",
+        "value": {
+         "kind": "lit",
+         "value": "a b"
+        }
+       }
+      ],
+      "actor": {
+       "kind": "var",
+       "name": "x",
+       "negate": true
+      }
+     },
+     "until": null,
+     "line": 16,
+     "text": "never * {peer: \"a b\"} on !$x"
+    }
+   ],
+   "types": {
+    "anchors": [
+     "run.queued"
+    ],
+    "absent": [
+     "run.started",
+     "*"
+    ],
+    "present": [
+     "device.offline",
+     "device.online",
+     "run.started",
+     "run.done",
+     "run.taken"
+    ],
+    "vacuous": [
+     "run.started",
+     "*"
+    ]
+   }
+  },
+  {
+   "ast": [
+    {
+     "kind": "expect",
+     "pattern": {
+      "type": "a.b",
+      "fields": [
+       {
+        "key": "x",
+        "value": {
+         "kind": "lit",
+         "value": "#1"
+        }
+       }
+      ],
+      "actor": null
+     },
+     "line": 10,
+     "text": "expect a.b {x: \"#1\"}"
+    }
+   ],
+   "types": {
+    "anchors": [],
+    "absent": [],
+    "present": [
+     "a.b"
+    ],
+    "vacuous": []
+   }
+  },
+  {
+   "ast": [
+    {
+     "kind": "forall",
+     "anchor": {
+      "type": "a.x",
+      "fields": [
+       {
+        "key": "id",
+        "value": {
+         "kind": "var",
+         "name": "i"
+        }
+       }
+      ],
+      "actor": null
+     },
+     "where": null,
+     "body": [
+      {
+       "kind": "forall",
+       "anchor": {
+        "type": "b.y",
+        "fields": [
+         {
+          "key": "id",
+          "value": {
+           "kind": "var",
+           "name": "i"
+          }
+         }
+        ],
+        "actor": null
+       },
+       "where": null,
+       "body": [
+        {
+         "kind": "never",
+         "pattern": {
+          "type": "c.z",
+          "fields": [
+           {
+            "key": "id",
+            "value": {
+             "kind": "var",
+             "name": "i"
+            }
+           }
+          ],
+          "actor": null
+         },
+         "until": null,
+         "line": 12,
+         "text": "never c.z {id: $i}"
+        }
+       ],
+       "line": 11,
+       "text": "forall b.y {id: $i}:"
+      },
+      {
+       "kind": "expect",
+       "pattern": {
+        "type": "d.w",
+        "fields": [],
+        "actor": null
+       },
+       "line": 13,
+       "text": "expect d.w"
+      }
+     ],
+     "line": 10,
+     "text": "forall a.x {id: $i}:"
+    }
+   ],
+   "types": {
+    "anchors": [
+     "a.x",
+     "b.y"
+    ],
+    "absent": [
+     "c.z"
+    ],
+    "present": [
+     "d.w"
+    ],
+    "vacuous": [
+     "c.z"
+    ]
+   }
+  },
+  {
+   "ast": [
+    {
+     "kind": "expect",
+     "pattern": {
+      "type": "a.b",
+      "fields": [
+       {
+        "key": "n",
+        "value": {
+         "kind": "lit",
+         "value": -1.5
+        }
+       },
+       {
+        "key": "m",
+        "value": {
+         "kind": "lit",
+         "value": 2
+        }
+       },
+       {
+        "key": "s",
+        "value": {
+         "kind": "lit",
+         "value": "q\"uote"
+        }
+       },
+       {
+        "key": "t",
+        "value": {
+         "kind": "lit",
+         "value": null
+        }
+       },
+       {
+        "key": "u",
+        "value": {
+         "kind": "lit",
+         "value": false
+        }
+       },
+       {
+        "key": "v",
+        "value": {
+         "kind": "lit",
+         "value": 7
+        }
+       }
+      ],
+      "actor": null
+     },
+     "line": 10,
+     "text": "expect a.b {n: -1.5, m: 2, s: \"q\\\"uote\", t: null, u: false, v: 007}"
+    }
+   ],
+   "types": {
+    "anchors": [],
+    "absent": [],
+    "present": [
+     "a.b"
+    ],
+    "vacuous": []
+   }
+  },
+  {
+   "ast": [
+    {
+     "kind": "expect",
+     "pattern": {
+      "type": "a-b.c_d",
+      "fields": [
+       {
+        "key": "x",
+        "value": {
+         "kind": "any"
+        }
+       }
+      ],
+      "actor": null
+     },
+     "line": 10,
+     "text": "expect a-b.c_d {x: _} on _"
+    }
+   ],
+   "types": {
+    "anchors": [],
+    "absent": [],
+    "present": [
+     "a-b.c_d"
+    ],
+    "vacuous": []
+   }
+  },
+  {
+   "ast": [
+    {
+     "kind": "count",
+     "pattern": {
+      "type": "a.b",
+      "fields": [],
+      "actor": null
+     },
+     "op": ">",
+     "n": 0,
+     "line": 10,
+     "text": "count a.b > 0"
+    },
+    {
+     "kind": "count",
+     "pattern": {
+      "type": "a.b",
+      "fields": [],
+      "actor": null
+     },
+     "op": "<",
+     "n": 2,
+     "line": 11,
+     "text": "count a.b < 2"
+    },
+    {
+     "kind": "count",
+     "pattern": {
+      "type": "a.b",
+      "fields": [],
+      "actor": null
+     },
+     "op": ">=",
+     "n": 3,
+     "line": 12,
+     "text": "count a.b >= 3"
+    },
+    {
+     "kind": "count",
+     "pattern": {
+      "type": "a.b",
+      "fields": [],
+      "actor": null
+     },
+     "op": "==",
+     "n": 0,
+     "line": 13,
+     "text": "count a.b == 0"
+    }
+   ],
+   "types": {
+    "anchors": [],
+    "absent": [],
+    "present": [
+     "a.b"
+    ],
+    "vacuous": [
+     "a.b"
+    ]
+   }
+  },
+  {
+   "ast": [
+    {
+     "kind": "expect",
+     "pattern": {
+      "type": "a.b",
+      "fields": [
+       {
+        "key": "k",
+        "value": {
+         "kind": "lit",
+         "value": "v"
+        }
+       }
+      ],
+      "actor": null
+     },
+     "line": 10,
+     "text": "expect a.b {k: v,}"
+    }
+   ],
+   "types": {
+    "anchors": [],
+    "absent": [],
+    "present": [
+     "a.b"
+    ],
+    "vacuous": []
+   }
+  },
+  {
+   "error": "line 10: a forall needs at least one indented clause"
+  },
+  {
+   "error": "line 10: unexpected end of line"
+  },
+  {
+   "error": "line 10: expected a clause (expect, once, never, count, forall or \"P before Q\")"
+  },
+  {
+   "error": "line 10: expected \":\", got \"1\""
+  },
+  {
+   "error": "line 10: expected a whole number"
+  },
+  {
+   "error": "line 11: inconsistent indentation"
+  },
+  {
+   "error": "line 10: \"!_\" matches nothing"
+  },
+  {
+   "error": "line 10: expected an event type, got \"forall\""
+  },
+  {
+   "error": "empty check"
+  },
+  {
+   "error": "line 12: unexpected end of line"
+  },
+  {
+   "error": "line 10: unexpected \"c\""
+  },
+  {
+   "error": "line 10: bad event type \"1a.b\""
+  },
+  {
+   "error": "line 10: bad variable \"$1\""
+  },
+  {
+   "error": "line 10: expected \",\" or \"}\""
+  },
+  {
+   "error": "line 10: expected a comparison, got \"~\""
+  },
+  {
+   "error": "line 10: expected a whole number"
+  },
+  {
+   "error": "line 10: a forall needs at least one indented clause"
+  },
+  {
+   "error": "line 10: indent with spaces, not tabs"
+  },
+  {
+   "error": "line 12: inconsistent indentation"
+  },
+  {
+   "error": "line 10: expected a field name, got \"x\""
+  },
+  {
+   "error": "line 10: unexpected end of line"
+  },
+  {
+   "error": "line 10: unexpected end of line"
+  },
+  {
+   "error": "line 10: unexpected \"@\""
+  },
+  {
+   "ast": [
+    {
+     "kind": "expect",
+     "pattern": {
+      "type": "a.b",
+      "fields": [],
+      "actor": null
+     },
+     "line": 12,
+     "text": "expect a.b"
+    }
+   ],
+   "types": {
+    "anchors": [],
+    "absent": [],
+    "present": [
+     "a.b"
+    ],
+    "vacuous": []
+   }
+  }
+ ],
+ "eval": [
+  [
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 1,
+      "clause": "expect x.ran {id: 3}",
+      "reason": "no matching event",
+      "event": null,
+      "anchors": [],
+      "bindings": {}
+     }
+    ],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 1,
+      "clause": "once x.ran {id: 1}",
+      "reason": "2 matching, expected == 1",
+      "event": {
+       "seq": 1,
+       "actor": "a",
+       "lseq": 1,
+       "type": "x.ran",
+       "data": {
+        "id": 1
+       }
+      },
+      "anchors": [],
+      "bindings": {}
+     }
+    ],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 1,
+      "clause": "never x.ran {id: 2} on b",
+      "reason": "matching event",
+      "event": {
+       "seq": 2,
+       "actor": "b",
+       "lseq": 0,
+       "type": "x.ran",
+       "data": {
+        "id": 2
+       }
+      },
+      "anchors": [],
+      "bindings": {}
+     }
+    ],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 1,
+      "clause": "count x.ran < 3",
+      "reason": "3 matching, expected < 3",
+      "event": {
+       "seq": 0,
+       "actor": "a",
+       "lseq": 0,
+       "type": "x.ran",
+       "data": {
+        "id": 1
+       }
+      },
+      "anchors": [],
+      "bindings": {}
+     }
+    ],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 1,
+      "clause": "count x.ran > 3",
+      "reason": "3 matching, expected > 3",
+      "event": null,
+      "anchors": [],
+      "bindings": {}
+     }
+    ],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 1,
+      "clause": "count x.ran == 0",
+      "reason": "3 matching, expected == 0",
+      "event": {
+       "seq": 0,
+       "actor": "a",
+       "lseq": 0,
+       "type": "x.ran",
+       "data": {
+        "id": 1
+       }
+      },
+      "anchors": [],
+      "bindings": {}
+     }
+    ],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 1,
+      "clause": "count x.ran <= 1",
+      "reason": "3 matching, expected <= 1",
+      "event": {
+       "seq": 1,
+       "actor": "a",
+       "lseq": 1,
+       "type": "x.ran",
+       "data": {
+        "id": 1
+       }
+      },
+      "anchors": [],
+      "bindings": {}
+     }
+    ],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 1,
+      "clause": "once x.ran {id: 9}",
+      "reason": "0 matching, expected == 1",
+      "event": null,
+      "anchors": [],
+      "bindings": {}
+     }
+    ],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 1,
+      "clause": "never * {id: \"1\"}",
+      "reason": "matching event",
+      "event": {
+       "seq": 0,
+       "actor": "a",
+       "lseq": 0,
+       "type": "x.ran",
+       "data": {
+        "id": 1
+       }
+      },
+      "anchors": [],
+      "bindings": {}
+     }
+    ],
+    "unproven": [],
+    "anchors": []
+   }
+  ],
+  [
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 1,
+      "clause": "expect x.y {s: !auto}",
+      "reason": "no matching event",
+      "event": null,
+      "anchors": [],
+      "bindings": {}
+     }
+    ],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 1,
+      "clause": "expect x.y {missing: _}",
+      "reason": "no matching event",
+      "event": null,
+      "anchors": [],
+      "bindings": {}
+     }
+    ],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 1,
+      "clause": "expect x.y {arr.01: 1}",
+      "reason": "no matching event",
+      "event": null,
+      "anchors": [],
+      "bindings": {}
+     }
+    ],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 1,
+      "clause": "expect x.y {z: !null}",
+      "reason": "no matching event",
+      "event": null,
+      "anchors": [],
+      "bindings": {}
+     }
+    ],
+    "unproven": [],
+    "anchors": []
+   }
+  ],
+  [
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 1,
+      "clause": "never inference.round {provider: $p} on !$p",
+      "reason": "matching event",
+      "event": {
+       "seq": 1,
+       "actor": "q",
+       "lseq": 0,
+       "type": "inference.round",
+       "data": {
+        "provider": "p"
+       }
+      },
+      "anchors": [],
+      "bindings": {}
+     }
+    ],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 1,
+      "clause": "never inference.round {provider: $p} on $p",
+      "reason": "matching event",
+      "event": {
+       "seq": 0,
+       "actor": "p",
+       "lseq": 0,
+       "type": "inference.round",
+       "data": {
+        "provider": "p"
+       }
+      },
+      "anchors": [],
+      "bindings": {}
+     }
+    ],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 1,
+      "clause": "never x.y {a: $v, b: !$v}",
+      "reason": "matching event",
+      "event": {
+       "seq": 3,
+       "actor": "r",
+       "lseq": 1,
+       "type": "x.y",
+       "data": {
+        "a": [
+         1,
+         2
+        ],
+        "b": [
+         2,
+         1
+        ]
+       }
+      },
+      "anchors": [],
+      "bindings": {}
+     }
+    ],
+    "unproven": [],
+    "anchors": []
+   }
+  ],
+  [
+   {
+    "error": "$p is negated before it is bound"
+   }
+  ],
+  [
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 1,
+      "clause": "expect x.y {peer.id.more: p1}",
+      "reason": "no matching event",
+      "event": null,
+      "anchors": [],
+      "bindings": {}
+     }
+    ],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   }
+  ],
+  [
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 2,
+      "clause": "expect run.started {run: $r}",
+      "reason": "no matching event",
+      "event": null,
+      "anchors": [
+       {
+        "seq": 1,
+        "actor": "a",
+        "lseq": 1,
+        "type": "run.queued",
+        "data": {
+         "run": "r1"
+        }
+       }
+      ],
+      "bindings": {
+       "r": "r1"
+      }
+     }
+    ],
+    "unproven": [],
+    "anchors": [
+     {
+      "line": 1,
+      "clause": "forall run.queued {run: $r}:",
+      "count": 2
+     }
+    ]
+   },
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 2,
+      "clause": "never run.queued {run: $r}",
+      "reason": "matching event",
+      "event": {
+       "seq": 1,
+       "actor": "a",
+       "lseq": 1,
+       "type": "run.queued",
+       "data": {
+        "run": "r1"
+       }
+      },
+      "anchors": [
+       {
+        "seq": 0,
+        "actor": "a",
+        "lseq": 0,
+        "type": "run.started",
+        "data": {
+         "run": "r1"
+        }
+       }
+      ],
+      "bindings": {
+       "r": "r1"
+      }
+     }
+    ],
+    "unproven": [],
+    "anchors": [
+     {
+      "line": 1,
+      "clause": "forall run.started {run: $r}:",
+      "count": 2
+     }
+    ]
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": [
+     {
+      "line": 1,
+      "clause": "forall nothing.here:",
+      "count": 0
+     }
+    ]
+   }
+  ],
+  [
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 2,
+      "clause": "expect run.waiting {run: $r}",
+      "reason": "no matching event",
+      "event": null,
+      "anchors": [
+       {
+        "seq": 1,
+        "actor": "a",
+        "lseq": 0,
+        "type": "send.routed",
+        "data": {
+         "run": "r1",
+         "runner": "L"
+        }
+       }
+      ],
+      "bindings": {
+       "r": "r1",
+       "d": "L"
+      }
+     }
+    ],
+    "unproven": [],
+    "anchors": [
+     {
+      "line": 1,
+      "clause": "forall send.routed {run: $r, runner: $d} where device.offline {device: $d}:",
+      "count": 1
+     }
+    ]
+   }
+  ],
+  [
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   }
+  ],
+  [
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 1,
+      "clause": "never run.started {run: r} until device.online {device: L}",
+      "reason": "happened before any matching \"until\" event",
+      "event": {
+       "seq": 0,
+       "actor": "L",
+       "lseq": 0,
+       "type": "run.started",
+       "data": {
+        "run": "r"
+       }
+      },
+      "anchors": [],
+      "bindings": {}
+     }
+    ],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 1,
+      "clause": "never run.started {run: $r} until device.online {device: $r}",
+      "reason": "happened before any matching \"until\" event",
+      "event": {
+       "seq": 0,
+       "actor": "L",
+       "lseq": 0,
+       "type": "run.started",
+       "data": {
+        "run": "r"
+       }
+      },
+      "anchors": [],
+      "bindings": {}
+     }
+    ],
+    "unproven": [],
+    "anchors": []
+   }
+  ],
+  [
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 1,
+      "clause": "conn.error_handled {conn: $c} before conn.closed {conn: $c}",
+      "reason": "no matching earlier event",
+      "event": {
+       "seq": 2,
+       "actor": "a",
+       "lseq": 2,
+       "type": "conn.closed",
+       "data": {
+        "conn": 2
+       }
+      },
+      "anchors": [],
+      "bindings": {}
+     }
+    ],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 1,
+      "clause": "conn.closed {conn: 1} before conn.error_handled",
+      "reason": "no matching earlier event",
+      "event": {
+       "seq": 0,
+       "actor": "a",
+       "lseq": 0,
+       "type": "conn.error_handled",
+       "data": {
+        "conn": 1
+       }
+      },
+      "anchors": [],
+      "bindings": {}
+     }
+    ],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   }
+  ],
+  [
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": [
+     {
+      "line": 1,
+      "clause": "forall fault.drop {conn: $c}:",
+      "count": 1
+     }
+    ]
+   }
+  ],
+  [
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 4,
+      "clause": "never * {conn: $c}",
+      "reason": "matching event",
+      "event": {
+       "seq": 2,
+       "actor": "a",
+       "lseq": 1,
+       "type": "msg.sent",
+       "data": {
+        "conn": 1
+       }
+      },
+      "anchors": [
+       {
+        "seq": 0,
+        "actor": "s",
+        "lseq": 0,
+        "type": "fault.drop",
+        "data": {
+         "conn": 1
+        }
+       },
+       {
+        "seq": 1,
+        "actor": "a",
+        "lseq": 0,
+        "type": "conn.closed",
+        "data": {
+         "conn": 1
+        }
+       }
+      ],
+      "bindings": {
+       "c": 1
+      }
+     }
+    ],
+    "unproven": [],
+    "anchors": [
+     {
+      "line": 1,
+      "clause": "forall fault.drop {conn: $c}:",
+      "count": 1
+     }
+    ]
+   }
+  ],
+  [
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 2,
+      "clause": "expect y {i: $i}",
+      "reason": "no matching event",
+      "event": null,
+      "anchors": [
+       {
+        "seq": 0,
+        "actor": "a",
+        "lseq": 0,
+        "type": "x",
+        "data": {
+         "i": 1
+        }
+       }
+      ],
+      "bindings": {
+       "i": 1
+      }
+     },
+     {
+      "line": 2,
+      "clause": "expect y {i: $i}",
+      "reason": "no matching event",
+      "event": null,
+      "anchors": [
+       {
+        "seq": 1,
+        "actor": "a",
+        "lseq": 1,
+        "type": "x",
+        "data": {
+         "i": 2
+        }
+       }
+      ],
+      "bindings": {
+       "i": 2
+      }
+     },
+     {
+      "line": 2,
+      "clause": "expect y {i: $i}",
+      "reason": "no matching event",
+      "event": null,
+      "anchors": [
+       {
+        "seq": 2,
+        "actor": "a",
+        "lseq": 2,
+        "type": "x",
+        "data": {
+         "i": 3
+        }
+       }
+      ],
+      "bindings": {
+       "i": 3
+      }
+     },
+     {
+      "line": 2,
+      "clause": "expect y {i: $i}",
+      "reason": "no matching event",
+      "event": null,
+      "anchors": [
+       {
+        "seq": 3,
+        "actor": "a",
+        "lseq": 3,
+        "type": "x",
+        "data": {
+         "i": 4
+        }
+       }
+      ],
+      "bindings": {
+       "i": 4
+      }
+     },
+     {
+      "line": 2,
+      "clause": "expect y {i: $i}",
+      "reason": "no matching event",
+      "event": null,
+      "anchors": [
+       {
+        "seq": 4,
+        "actor": "a",
+        "lseq": 4,
+        "type": "x",
+        "data": {
+         "i": 5
+        }
+       }
+      ],
+      "bindings": {
+       "i": 5
+      }
+     }
+    ],
+    "unproven": [],
+    "anchors": [
+     {
+      "line": 1,
+      "clause": "forall x {i: $i}:",
+      "count": 7
+     }
+    ]
+   },
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 1,
+      "clause": "x {i: $i} before x {i: $i}",
+      "reason": "no matching earlier event",
+      "event": {
+       "seq": 0,
+       "actor": "a",
+       "lseq": 0,
+       "type": "x",
+       "data": {
+        "i": 1
+       }
+      },
+      "anchors": [],
+      "bindings": {}
+     },
+     {
+      "line": 1,
+      "clause": "x {i: $i} before x {i: $i}",
+      "reason": "no matching earlier event",
+      "event": {
+       "seq": 1,
+       "actor": "a",
+       "lseq": 1,
+       "type": "x",
+       "data": {
+        "i": 2
+       }
+      },
+      "anchors": [],
+      "bindings": {}
+     },
+     {
+      "line": 1,
+      "clause": "x {i: $i} before x {i: $i}",
+      "reason": "no matching earlier event",
+      "event": {
+       "seq": 2,
+       "actor": "a",
+       "lseq": 2,
+       "type": "x",
+       "data": {
+        "i": 3
+       }
+      },
+      "anchors": [],
+      "bindings": {}
+     },
+     {
+      "line": 1,
+      "clause": "x {i: $i} before x {i: $i}",
+      "reason": "no matching earlier event",
+      "event": {
+       "seq": 3,
+       "actor": "a",
+       "lseq": 3,
+       "type": "x",
+       "data": {
+        "i": 4
+       }
+      },
+      "anchors": [],
+      "bindings": {}
+     },
+     {
+      "line": 1,
+      "clause": "x {i: $i} before x {i: $i}",
+      "reason": "no matching earlier event",
+      "event": {
+       "seq": 4,
+       "actor": "a",
+       "lseq": 4,
+       "type": "x",
+       "data": {
+        "i": 5
+       }
+      },
+      "anchors": [],
+      "bindings": {}
+     }
+    ],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 1,
+      "clause": "count x <= 2",
+      "reason": "7 matching, expected <= 2",
+      "event": {
+       "seq": 2,
+       "actor": "a",
+       "lseq": 2,
+       "type": "x",
+       "data": {
+        "i": 3
+       }
+      },
+      "anchors": [],
+      "bindings": {}
+     }
+    ],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 1,
+      "clause": "count x >= 9",
+      "reason": "7 matching, expected >= 9",
+      "event": null,
+      "anchors": [],
+      "bindings": {}
+     }
+    ],
+    "unproven": [],
+    "anchors": []
+   }
+  ],
+  [
+   {
+    "result": "unproven",
+    "failures": [],
+    "unproven": [
+     {
+      "line": 1,
+      "clause": "never run.started {run: r} until device.online {device: laptop}",
+      "reason": "order against the \"until\" event is unknown",
+      "anchors": []
+     }
+    ],
+    "anchors": []
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": []
+   },
+   {
+    "result": "unproven",
+    "failures": [],
+    "unproven": [
+     {
+      "line": 1,
+      "clause": "device.online before run.started",
+      "reason": "order against the earlier event is unknown",
+      "anchors": []
+     }
+    ],
+    "anchors": []
+   }
+  ],
+  [
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 2,
+      "clause": "once msg.applied {id: $i}",
+      "reason": "3 matching, expected == 1",
+      "event": {
+       "seq": 2,
+       "actor": "mac",
+       "lseq": 1,
+       "type": "msg.applied",
+       "data": {
+        "id": "m"
+       }
+      },
+      "anchors": [
+       {
+        "seq": 0,
+        "actor": "phone",
+        "lseq": 0,
+        "type": "msg.sent",
+        "data": {
+         "id": "m"
+        }
+       }
+      ],
+      "bindings": {
+       "i": "m"
+      }
+     }
+    ],
+    "unproven": [],
+    "anchors": [
+     {
+      "line": 1,
+      "clause": "forall msg.sent {id: $i}:",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "result": "unproven",
+    "failures": [],
+    "unproven": [
+     {
+      "line": 1,
+      "clause": "msg.sent {id: $i} before msg.applied {id: $i}",
+      "reason": "order against the earlier event is unknown",
+      "anchors": []
+     }
+    ],
+    "anchors": []
+   },
+   {
+    "result": "unproven",
+    "failures": [],
+    "unproven": [
+     {
+      "line": 2,
+      "clause": "expect msg.applied on tv",
+      "reason": "only matches are concurrent with the scope",
+      "anchors": [
+       {
+        "seq": 0,
+        "actor": "phone",
+        "lseq": 0,
+        "type": "msg.sent",
+        "data": {
+         "id": "m"
+        }
+       }
+      ]
+     }
+    ],
+    "anchors": [
+     {
+      "line": 1,
+      "clause": "forall msg.sent:",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "result": "unproven",
+    "failures": [],
+    "unproven": [
+     {
+      "line": 2,
+      "clause": "never msg.applied on tv",
+      "reason": "a matching event is concurrent with the scope",
+      "anchors": [
+       {
+        "seq": 0,
+        "actor": "phone",
+        "lseq": 0,
+        "type": "msg.sent",
+        "data": {
+         "id": "m"
+        }
+       }
+      ]
+     }
+    ],
+    "anchors": [
+     {
+      "line": 1,
+      "clause": "forall msg.sent:",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": [
+     {
+      "line": 1,
+      "clause": "forall msg.sent:",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "result": "unproven",
+    "failures": [],
+    "unproven": [
+     {
+      "line": 2,
+      "clause": "expect msg.sent",
+      "reason": "only matches are concurrent with the scope",
+      "anchors": [
+       {
+        "seq": 3,
+        "actor": "tv",
+        "lseq": 0,
+        "type": "msg.applied",
+        "data": {
+         "id": "m"
+        }
+       }
+      ]
+     }
+    ],
+    "anchors": [
+     {
+      "line": 1,
+      "clause": "forall msg.applied on tv:",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "result": "unproven",
+    "failures": [],
+    "unproven": [
+     {
+      "line": 2,
+      "clause": "expect msg.applied on mac",
+      "reason": "only matches are concurrent with the scope",
+      "anchors": [
+       {
+        "seq": 0,
+        "actor": "phone",
+        "lseq": 0,
+        "type": "msg.sent",
+        "data": {
+         "id": "m"
+        }
+       }
+      ]
+     }
+    ],
+    "anchors": [
+     {
+      "line": 1,
+      "clause": "forall msg.sent where msg.applied on tv:",
+      "count": 1
+     }
+    ]
+   }
+  ],
+  [
+   {
+    "result": "fail",
+    "failures": [
+     {
+      "line": 2,
+      "clause": "once msg.applied {id: $i}",
+      "reason": "3 matching, expected == 1",
+      "event": {
+       "seq": 2,
+       "actor": "mac",
+       "lseq": 1,
+       "type": "msg.applied",
+       "data": {
+        "id": "m"
+       }
+      },
+      "anchors": [
+       {
+        "seq": 0,
+        "actor": "phone",
+        "lseq": 0,
+        "type": "msg.sent",
+        "data": {
+         "id": "m"
+        }
+       }
+      ],
+      "bindings": {
+       "i": "m"
+      }
+     }
+    ],
+    "unproven": [],
+    "anchors": [
+     {
+      "line": 1,
+      "clause": "forall msg.sent {id: $i}:",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "result": "pass",
+    "failures": [],
+    "unproven": [],
+    "anchors": [
+     {
+      "line": 1,
+      "clause": "forall msg.sent where msg.applied on tv:",
+      "count": 0
+     }
+    ]
+   }
+  ],
+  [
+   {
+    "error": "cause links form a cycle at b#0"
+   }
+  ]
+ ],
+ "judge": [
+  {
+   "id": "R-01",
+   "title": "met over two seeds",
+   "proof": "determinism",
+   "scenarios": [
+    "sync"
+   ],
+   "status": "pass",
+   "runs": 2
+  },
+  {
+   "id": "R-01",
+   "title": "not met on one seed",
+   "proof": "determinism",
+   "scenarios": [
+    "sync"
+   ],
+   "status": "fail",
+   "runs": 2,
+   "seeds": [
+    {
+     "scenario": "sync",
+     "seed": 2
+    }
+   ],
+   "failures": [
+    {
+     "scenario": "sync",
+     "seed": 2,
+     "file": "t2",
+     "line": 2,
+     "clause": "once msg.applied {id: $id}",
+     "reason": "2 matching, expected == 1",
+     "event": {
+      "seq": 2,
+      "actor": "mac",
+      "lseq": 1,
+      "type": "msg.applied",
+      "data": {
+       "id": "m1"
+      }
+     },
+     "anchors": [
+      {
+       "seq": 0,
+       "actor": "phone",
+       "lseq": 0,
+       "type": "msg.sent",
+       "data": {
+        "id": "m1"
+       }
+      }
+     ],
+     "bindings": {
+      "id": "m1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "R-01",
+   "title": "never on a type nobody emitted",
+   "proof": "determinism",
+   "scenarios": [
+    "sync"
+   ],
+   "status": "cant-run",
+   "reason": "never emitted in any run, so \"never\" and \"at most\" checks on it prove nothing: msg.lost. If a correct build never emits it, add a positive control: a step in the scenario where it must happen, so its absence elsewhere counts"
+  },
+  {
+   "id": "R-01",
+   "title": "before on a missing then",
+   "proof": "determinism",
+   "scenarios": [
+    "sync"
+   ],
+   "status": "cant-run",
+   "reason": "never emitted in any run, so \"never\" and \"at most\" checks on it prove nothing: msg.acked. If a correct build never emits it, add a positive control: a step in the scenario where it must happen, so its absence elsewhere counts"
+  },
+  {
+   "id": "R-01",
+   "title": "count at most on missing type",
+   "proof": "determinism",
+   "scenarios": [
+    "sync"
+   ],
+   "status": "cant-run",
+   "reason": "never emitted in any run, so \"never\" and \"at most\" checks on it prove nothing: msg.dup. If a correct build never emits it, add a positive control: a step in the scenario where it must happen, so its absence elsewhere counts"
+  },
+  {
+   "id": "R-01",
+   "title": "forall never matched",
+   "proof": "determinism",
+   "scenarios": [
+    "calm"
+   ],
+   "status": "cant-run",
+   "reason": "never matched in any run: forall fault.offline {twin: $t}:"
+  },
+  {
+   "id": "R-01",
+   "title": "failure wins over vacuous",
+   "proof": "determinism",
+   "scenarios": [
+    "sync"
+   ],
+   "status": "fail",
+   "runs": 1,
+   "seeds": [
+    {
+     "scenario": "sync",
+     "seed": 1
+    }
+   ],
+   "failures": [
+    {
+     "scenario": "sync",
+     "seed": 1,
+     "file": "t1",
+     "line": 2,
+     "clause": "expect msg.acked",
+     "reason": "no matching event",
+     "event": null,
+     "anchors": [],
+     "bindings": {}
+    }
+   ]
+  },
+  {
+   "id": "R-01",
+   "title": "crashed",
+   "proof": "determinism",
+   "scenarios": [
+    "sync"
+   ],
+   "status": "fail",
+   "seeds": [
+    {
+     "scenario": "sync",
+     "seed": 2
+    }
+   ],
+   "failures": [
+    {
+     "scenario": "sync",
+     "seed": 2,
+     "reason": "Error: boom"
+    }
+   ]
+  },
+  {
+   "id": "R-01",
+   "title": "skipped",
+   "proof": "determinism",
+   "scenarios": [
+    "mixed"
+   ],
+   "status": "cant-run",
+   "skipped": true,
+   "reason": "can't run here (exit 77): PROOF_BUILD_OLD is not set"
+  },
+  {
+   "id": "R-01",
+   "title": "missing scenario",
+   "proof": "determinism",
+   "scenarios": [
+    "other"
+   ],
+   "status": "cant-run",
+   "reason": "scenario not run: other"
+  },
+  {
+   "id": "R-01",
+   "title": "every scenario, chaos variants included",
+   "proof": "determinism",
+   "scenarios": "*",
+   "status": "fail",
+   "runs": 2,
+   "seeds": [
+    {
+     "scenario": "sync~chaos",
+     "seed": 1
+    }
+   ],
+   "failures": [
+    {
+     "scenario": "sync~chaos",
+     "seed": 1,
+     "file": "t1",
+     "line": 1,
+     "clause": "expect msg.sent",
+     "reason": "no matching event",
+     "event": null,
+     "anchors": [],
+     "bindings": {}
+    }
+   ]
+  },
+  {
+   "id": "R-01",
+   "title": "unproven",
+   "proof": "determinism",
+   "scenarios": [
+    "real"
+   ],
+   "status": "unproven",
+   "runs": 1,
+   "unproven": [
+    {
+     "scenario": "real",
+     "seed": 1,
+     "lane": "e2e",
+     "file": "t1",
+     "line": 1,
+     "clause": "never run.started {run: r} until device.online {device: laptop}",
+     "reason": "order against the \"until\" event is unknown",
+     "anchors": []
+    }
+   ]
+  },
+  {
+   "id": "R-01",
+   "title": "gap",
+   "proof": "determinism",
+   "scenarios": [
+    "sync"
+   ],
+   "status": "gap",
+   "reason": "no check: write one (a ```ruby check``` over trace events, a `check: cmd`, or a check on screenshots/e2e evidence)"
+  }
+ ]
+}
