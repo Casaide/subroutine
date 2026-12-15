@@ -25,7 +25,7 @@ Subroutine is part of [Boldly](https://github.com/casaide/boldly), which is an e
 
 The idea is that everything a person can do is a small, typed capability, and bigger things are just stacks of smaller ones. A plugin says "I can list disks" or "I can play a film" in a manifest. A routine strings those together. A saved routine is itself a capability, so the next routine can use it, and the interface (an app, a terminal, a wall panel, whatever comes next) only ever has to show capabilities and let you combine them. Nothing in Subroutine knows what a screen is, which is deliberate; we wanted the same routine to be a row of keys on a phone, a line in a shell and a file in a repo, and for none of those to be the "real" one.
 
-It's a proper language underneath rather than a toy: params, names, conditions, loops, recursion and types, with a step budget so nothing runs forever. It's also deliberately boring to read, because the people reading it won't all be programmers.
+Routines aren't toys: they have params, names, conditions, loops, recursion and types, with a step budget so nothing runs forever. They're also deliberately boring to read, because the people reading them won't all be programmers.
 
 <p align="center">
   <img src="docs/layers.svg" alt="Tidy full disks opens into my.tidy, which is made of my.nearly-full, flow.each and volume.clean; my.nearly-full is made of volume.list, list.where and list.sort" width="820">
@@ -36,9 +36,9 @@ A few rules fell out of that, and the code sticks to them:
 | Rule | What it means | Why |
 | :-- | :-- | :-- |
 | 🧱 **Every routine is built on lower ones** | You can open anything and see what it's made of, down to plugin verbs, and nothing skips a level. | If you can't see inside something you can't trust it or fix it, and a person (or an AI) learns the vocabulary one level at a time. |
-| 🔌 **Everything is a plugin** | `list.where`, `rand.int` and `volume.clean` all arrive the same way, as a manifest and a verb. | The language stays small and nothing is special. Adding a capability never needs a new release of Subroutine or of the app on top. |
+| 🔌 **Everything is a plugin** | `list.where`, `rand.int` and `volume.clean` all arrive the same way, as a manifest and a verb. | The core stays small and nothing is special. Adding a capability never needs a new release of Subroutine or of the app on top. |
 | ✍️ **One syntax** | What an app shows, what `sub say` prints and what you type are the same line, and CUE is just how it's stored and checked. | Two notations drift apart, and then someone who learnt one can't read the other. |
-| 🧪 **Effects only happen in plugin verbs** | Every verb says whether it reads or acts. | Once effects can't hide, a routine can be tried for real with its acts held back, and rehearsed against fakes. Neither works in a language where any line might touch the world. |
+| 🧪 **Effects only happen in plugin verbs** | Every verb says whether it reads or acts. | Once effects can't hide, a routine can be tried for real with its acts held back, and rehearsed against fakes. Neither works if any line might touch the world. |
 | 🩺 **Errors are for people** | Mistakes come back like a good compiler's, with where, what, and a fix. | The same diagnostics feed the fixes an app offers as keys, and they're what lets Claude correct its own routines without a person in the loop. |
 
 ## Install
@@ -83,7 +83,7 @@ func main() {
 
 `list` returns `plugin.Away("no battery here")` on a desktop, which comes out as exit 75, so a routine that reads batteries on a machine without one is told it's away rather than that something broke. The same `f` can be handed straight to a host in-process, and [`plugin/plugintest`](plugin/plugintest) checks a plugin keeps the contract (its manifest compiles, names itself, offers something); every standard plugin runs through that check in the tests.
 
-**Why are the built-ins plugins at all?** Because if `list.where` had a private way in, so would the next thing, and before long the language would only be extendable by us. Keeping them as plain plugins means the core is just values, names, flow and running other routines, and everything you can do with your data is something a plugin offers, which you can swap, fake in a test or leave out.
+**Why are the built-ins plugins at all?** Because if `list.where` had a private way in, so would the next thing, and before long Subroutine would only be extendable by us. Keeping them as plain plugins means the core is just values, names, flow and running other routines, and everything you can do with your data is something a plugin offers, which you can swap, fake in a test or leave out.
 
 ## Routines are built on routines
 
@@ -186,7 +186,7 @@ v, err := r.Give(ctx, map[string]any{"over": 60}, h) // run it; v is what it giv
 
 | Package | What's in it |
 | :-- | :-- |
-| `routine` | the language: catalog, check, run, lint, format |
+| `routine` | routines: catalog, check, run, lint, format |
 | `syntax` | the one-line syntax, to and from CUE |
 | `diag` | compiler-style diagnostics with fixes |
 | `compose` | the model behind a key-by-key composer: what fits next, offers, pictures of results |
@@ -202,7 +202,7 @@ Plenty of tools automate things, and we borrowed from most of them. None of them
 
 | | What it's great at | Where it falls short for this |
 | :-- | :-- | :-- |
-| **Home Assistant automations** | Huge device coverage, triggers, conditions and actions, scripts you can call | YAML config rather than a language that grows: no types across a whole automation, no way to rehearse one against faults before it runs |
+| **Home Assistant automations** | Huge device coverage, triggers, conditions and actions, scripts you can call | YAML config rather than routines that grow: no types across a whole automation, no way to rehearse one against faults before it runs |
 | **Node-RED, n8n** | Wiring services together visually, with code nodes when you need them | Flows are graphs of untyped messages; they're hard to test, and a canvas of boxes doesn't fit a phone |
 | **Apple Shortcuts, Tasker** | The closest in spirit: actions from apps, combined into new actions, on the phone | Tied to one platform, no text form you can diff and review, no tests |
 | **IFTTT, Zapier** | Trigger-to-action glue between cloud services | Shallow by design (little composition, no recursion), and it all runs on someone else's servers |
