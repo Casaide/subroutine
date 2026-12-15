@@ -165,3 +165,46 @@ func TestFitsLeavesOutChecks(t *testing.T) {
 		}
 	}
 }
+
+// A routine run inside the draft opens in place: closed it reads {…}; open, its steps in
+// { }, read only, and one it runs opens inside it in turn. One that runs itself stops.
+func TestTokensInside(t *testing.T) {
+	cat := catalog(t)
+	lib := map[string][]any{
+		"tidy":  {Step{"call": "volume.list", "as": "v"}, Step{"run": "clean"}},
+		"clean": {Step{"call": "volume.clean", "with": map[string]any{"id": "x"}}, Step{"run": "clean"}},
+	}
+	steps := func(n string) []any { return lib[n] }
+	d := Draft{Steps: []any{Step{"run": "tidy"}}}
+	read := func(open ...string) string {
+		in := Inside{Open: map[string]bool{}, Steps: steps}
+		for _, o := range open {
+			in.Open[o] = true
+		}
+		return tokens(d.TokensInside(cat, "1", in))
+	}
+	for _, c := range []struct {
+		open []string
+		want string
+	}{
+		{nil, "› my.tidy {…} [›]"},
+		{[]string{"0"}, "› my.tidy { v = volume.list › my.clean {…} } [›]"},
+		{[]string{"0", "0/1"}, "› my.tidy { v = volume.list › my.clean { volume.clean id: x › my.clean {…} } } [›]"},
+		{[]string{"0", "0/1", "0/1/1"}, "› my.tidy { v = volume.list › my.clean { volume.clean id: x › my.clean {…} } } [›]"},
+	} {
+		if got := read(c.open...); got != c.want {
+			t.Errorf("open %v:\n%s\n%s", c.open, got, c.want)
+		}
+	}
+	for _, tk := range d.TokensInside(cat, "1", Inside{Open: map[string]bool{"0": true}, Steps: steps}) {
+		if tk.Text == "volume" && (!tk.Inner || tk.Step != "0/0" || tk.Field != "") {
+			t.Errorf("a part inside: %+v", tk)
+		}
+		if tk.Text == "{…}" && tk.Open != "0/1" {
+			t.Errorf("the inner toggle opens %q", tk.Open)
+		}
+	}
+	if got := tokens(d.Tokens(cat, "1")); got != "› my.tidy [›]" {
+		t.Errorf("without Inside: %s", got)
+	}
+}
