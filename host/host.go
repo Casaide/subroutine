@@ -19,31 +19,33 @@ import (
 	"strings"
 	"time"
 
-	"github.com/casaide/subroutine/parts"
+	"github.com/casaide/subroutine/plugin"
 	"github.com/casaide/subroutine/routine"
+	"github.com/casaide/subroutine/std"
 )
 
-// ErrAway is an adapter that can't be reached now (a plugin that exits 75).
-var ErrAway = errors.New("away")
+// ErrAway is an adapter that can't be reached now (a plugin that exits 75, or a Func
+// that returns plugin.ErrAway).
+var ErrAway = plugin.ErrAway
 
 // Host is a catalog over the parts and a folder of plugins, and the Caller that runs them.
 type Host struct {
 	Cat     *routine.Catalog
 	Timeout time.Duration // per call; 30 s when zero
 
-	funcs   map[string]parts.Func
+	funcs   map[string]std.Func
 	plugins map[string]string // name -> executable
 }
 
 // New loads the language's parts, time and chance from the real world, and every
 // executable in dir ("" for none) as a plugin.
-func New(ctx context.Context, dir string) (*Host, error) { return NewIn(ctx, dir, parts.Real()) }
+func New(ctx context.Context, dir string) (*Host, error) { return NewIn(ctx, dir, std.Real()) }
 
 // NewIn is New with time and chance from w: a fixed clock, a seeded source. Extra
 // manifests join the catalog for checking; calls to their verbs need With.
-func NewIn(ctx context.Context, dir string, w parts.World, extra ...[]byte) (*Host, error) {
-	h := &Host{funcs: parts.Plugins(), plugins: map[string]string{}}
-	maps.Copy(h.funcs, parts.Effects(w))
+func NewIn(ctx context.Context, dir string, w std.World, extra ...[]byte) (*Host, error) {
+	h := &Host{funcs: std.Plugins(), plugins: map[string]string{}}
+	maps.Copy(h.funcs, std.Effects(w))
 	var manifests [][]byte
 	for _, name := range sortedKeys(h.funcs) {
 		m, err := h.funcs[name](ctx, nil, "manifest")
@@ -88,7 +90,7 @@ func NewIn(ctx context.Context, dir string, w parts.World, extra ...[]byte) (*Ho
 
 // With is the host with funcs answering for the adapters they name, in place of its own:
 // the same catalog, other hands. It is cheap, for a host per rehearsal.
-func (h *Host) With(funcs map[string]parts.Func) *Host {
+func (h *Host) With(funcs map[string]std.Func) *Host {
 	c := *h
 	c.funcs = maps.Clone(h.funcs)
 	maps.Copy(c.funcs, funcs)

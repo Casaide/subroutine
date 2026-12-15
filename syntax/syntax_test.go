@@ -8,7 +8,7 @@ import (
 
 	"github.com/casaide/subroutine/compose"
 	"github.com/casaide/subroutine/host"
-	"github.com/casaide/subroutine/parts"
+	"github.com/casaide/subroutine/std"
 	"github.com/casaide/subroutine/routine"
 )
 
@@ -24,7 +24,7 @@ verbs: {
 
 func catalog(t *testing.T) *routine.Catalog {
 	t.Helper()
-	h, err := host.NewIn(context.Background(), "", parts.Real(), []byte(radios))
+	h, err := host.NewIn(context.Background(), "", std.Real(), []byte(radios))
 	if err != nil {
 		t.Fatal(err)
 	}

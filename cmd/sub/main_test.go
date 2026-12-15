@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -250,5 +251,26 @@ func TestExamples(t *testing.T) {
 	}
 	if code, out, _ := sub(t, "test", at("tidy.test.cue"), at("bugs/tidy.cue")); code != 1 || !strings.Contains(out, "fail leaves-room") {
 		t.Fatalf("the broken tidy passed: %q", out)
+	}
+}
+
+// The Go example plugin builds, joins a plugins folder like any executable, and says it's
+// away on a machine with no battery.
+func TestGoExamplePlugin(t *testing.T) {
+	plugins := t.TempDir()
+	build := exec.Command("go", "build", "-o", filepath.Join(plugins, "battery"), "../../examples/go/battery")
+	if out, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("build: %v\n%s", err, out)
+	}
+	sys := t.TempDir()
+	t.Setenv("BATTERY_ROOT", sys)
+	if code, _, errs := sub(t, "run", "-plugins", plugins, "battery.list"); code == 0 || !strings.Contains(errs, "no battery here") {
+		t.Fatalf("no battery = %d %q", code, errs)
+	}
+	os.MkdirAll(filepath.Join(sys, "BAT0"), 0o755)
+	os.WriteFile(filepath.Join(sys, "BAT0", "capacity"), []byte("81\n"), 0o644)
+	os.WriteFile(filepath.Join(sys, "BAT0", "status"), []byte("Charging\n"), 0o644)
+	if code, out, errs := sub(t, "run", "-raw", "-plugins", plugins, "battery.list > list.count"); code != 0 || !strings.Contains(out, `"count":1`) {
+		t.Fatalf("one battery = %d %q %q", code, out, errs)
 	}
 }

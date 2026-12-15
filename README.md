@@ -59,11 +59,31 @@ A plugin is an executable. Called with `manifest` it prints what it offers, in C
 
 The weather's made up, obviously. The manifest is all Subroutine needs: from then on `weather.now` is checked, typed and offered like the built-in verbs.
 
-**Why executables and JSON?** Because then a plugin can be written in anything, by anyone, including Claude in one go, and it runs as its own process so a crashing plugin can't take the routine host down with it. Go programs can also register plugins in-process when starting a process is too slow (a phone app, say), which is how the built-in `num`, `text`, `list`, `map`, `time` and `rand` work. It's the same contract either way.
+**Why executables and JSON?** Because then a plugin can be written in anything, by anyone, including Claude in one go, and it runs as its own process so a crashing plugin can't take the routine host down with it. Go programs can also host plugins in-process when starting a process is too slow (a phone app, say). It's the same contract either way, and the standard `num`, `text`, `list`, `map`, `time` and `rand` are written against it like anyone else's plugin, so nothing Subroutine ships with gets a back door.
 
 **Why CUE for manifests?** Because a param's type in CUE can carry its limits as well (`int & >0 & <=50`, `string & !=""`, a default with `| *90`), and the checker uses those to refuse a bad routine before it runs, or to offer only valid choices on a screen. JSON is valid CUE, so a plugin that would rather print JSON can.
 
 **Why exit code 75?** It's `EX_TEMPFAIL` from BSD's `sysexits.h`: "try again later". A plugin uses it to say "that system's away right now", which gets reported as away rather than as a broken plugin, because in a house full of devices something is always switched off.
+
+### Writing one in Go
+
+Package [`plugin`](plugin) is the whole SDK: a manifest, a function per verb, and `plugin.Run` to turn that into an executable. [`examples/go/battery`](examples/go/battery/main.go) reads Linux's batteries:
+
+```go
+const manifest = `name: "battery", version: "0.1.0"
+entities: battery: {label: "name", fields: percent: {kind: "percent", name: "full"}}
+verbs: "battery.list": {title: "Batteries", tier: "read", result: "battery", shape: "list", items: "batteries", params: {}}
+`
+
+func main() {
+	f := plugin.New([]byte(manifest), map[string]plugin.Verb{"battery.list": list})
+	os.Exit(plugin.Run(f, os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
+}
+```
+
+`list` returns `plugin.Away("no battery here")` on a desktop, which comes out as exit 75, so a routine that reads batteries on a machine without one is told it's away rather than that something broke. The same `f` can be handed straight to a host in-process, and [`plugin/plugintest`](plugin/plugintest) checks a plugin keeps the contract (its manifest compiles, names itself, offers something); every standard plugin runs through that check in the tests.
+
+**Why are the built-ins plugins at all?** Because if `list.where` had a private way in, so would the next thing, and before long the language would only be extendable by us. Keeping them as plain plugins means the core is just values, names, flow and running other routines, and everything you can do with your data is something a plugin offers, which you can swap, fake in a test or leave out.
 
 ## Routines are built on routines
 
@@ -159,7 +179,7 @@ A few decisions in there, and why:
 From Go, a host is a few lines:
 
 ```go
-h, err := host.New(ctx, "./plugins")              // built-in parts + every plugin in a folder
+h, err := host.New(ctx, "./plugins")              // standard plugins + every plugin in a folder
 r, err := h.Load(src)                             // checked against every manifest
 v, err := r.Give(ctx, map[string]any{"over": 60}, h) // run it; v is what it gives
 ```
@@ -170,8 +190,9 @@ v, err := r.Give(ctx, map[string]any{"over": 60}, h) // run it; v is what it giv
 | `syntax` | the one-line syntax, to and from CUE |
 | `diag` | compiler-style diagnostics with fixes |
 | `compose` | the model behind a key-by-key composer: what fits next, offers, pictures of results |
-| `parts` | the built-in plugins: `num`, `text`, `list`, `map`, `time`, `rand` |
-| `host` | built-ins plus executable plugins, and `try` |
+| `plugin`, `plugin/plugintest` | the SDK for writing plugins in Go, and the contract check |
+| `std` | the standard plugins: `num`, `text`, `list`, `map`, `time`, `rand` |
+| `host` | the standard plugins plus a folder of executables, and `try` |
 | `sim`, `suite` | twins, faults, seeded worlds, rehearsals and test files |
 | `cmd/sub` | the CLI: `check`, `fmt`, `say`, `run`, `try`, `test` |
 
@@ -195,7 +216,7 @@ The testing side comes from a different family: seeded deterministic simulation 
 
 Honestly, we don't know yet, and finding out is the point. One part already earns its keep: a manifest plus a checker that explains itself is a very good thing to hand Claude, because it can write a plugin or a routine against it and the diagnostics tell it exactly what to fix. Whether people who don't program will think in "steps made of smaller steps", or whether that's just how programmers think, is the open question, and Boldly is where we're testing it on real people in a real house.
 
-Next up: the built-in parts become ordinary plugins like any other, plugins bring their own views as well as their verbs, and the rules checker moves into evidently's Go module so there's one implementation of the check language.
+Next up: plugins bring their own views as well as their verbs, and the rules checker moves into evidently's Go module so there's one implementation of the check language.
 
 Status: experimental. The syntax and the plugin protocol will change, so don't build anything precious on it yet.
 

@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/casaide/subroutine/host"
-	"github.com/casaide/subroutine/parts"
+	"github.com/casaide/subroutine/std"
 	"github.com/casaide/subroutine/routine"
 )
 
@@ -20,7 +20,7 @@ verbs: {
 
 func catalog(t *testing.T) *routine.Catalog {
 	t.Helper()
-	h, err := host.NewIn(context.Background(), "", parts.Real(), []byte(disks))
+	h, err := host.NewIn(context.Background(), "", std.Real(), []byte(disks))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -154,7 +154,7 @@ func TestUntitledKeyNote(t *testing.T) {
 
 // An adapter's availability probe (an untitled x.check) is no key.
 func TestFitsLeavesOutChecks(t *testing.T) {
-	h, err := host.NewIn(context.Background(), "", parts.Real(), []byte(`name: "wifi", version: "0.1.0", verbs: {"wifi.check": {tier: "read", params: {}}, "wifi.scan": {title: "Wi-Fi around", tier: "read", params: {}}}`))
+	h, err := host.NewIn(context.Background(), "", std.Real(), []byte(`name: "wifi", version: "0.1.0", verbs: {"wifi.check": {tier: "read", params: {}}, "wifi.scan": {title: "Wi-Fi around", tier: "read", params: {}}}`))
 	if err != nil {
 		t.Fatal(err)
 	}

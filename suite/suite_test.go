@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/casaide/subroutine/host"
-	"github.com/casaide/subroutine/parts"
+	"github.com/casaide/subroutine/std"
 	"github.com/casaide/subroutine/sim/check"
 )
 
@@ -22,7 +22,7 @@ func rehearse(t *testing.T, routineSrc string, seeds int) (map[string]check.Verd
 		t.Fatal(err)
 	}
 	ctx := context.Background()
-	h, err := host.NewIn(ctx, "", parts.Real(), s.Manifests()...)
+	h, err := host.NewIn(ctx, "", std.Real(), s.Manifests()...)
 	if err != nil {
 		t.Fatal(err)
 	}

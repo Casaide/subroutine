@@ -1,4 +1,4 @@
-package parts
+package std
 
 import (
 	"context"

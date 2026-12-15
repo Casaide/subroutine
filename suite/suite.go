@@ -17,7 +17,7 @@ import (
 	"cuelang.org/go/cue/format"
 
 	"github.com/casaide/subroutine/host"
-	"github.com/casaide/subroutine/parts"
+	"github.com/casaide/subroutine/std"
 	"github.com/casaide/subroutine/routine"
 	"github.com/casaide/subroutine/sim"
 	"github.com/casaide/subroutine/sim/check"
@@ -182,7 +182,7 @@ func (s *Suite) Run(ctx context.Context, cat *routine.Catalog, set *routine.Set)
 	if r == nil {
 		return sim.Report{}, fmt.Errorf("test: no routine %s is loaded", s.Routine)
 	}
-	inner, err := host.NewIn(ctx, "", parts.Real(), twinManifest)
+	inner, err := host.NewIn(ctx, "", std.Real(), twinManifest)
 	if err != nil {
 		return sim.Report{}, err
 	}
@@ -241,7 +241,7 @@ func (s *Suite) setup(ctx context.Context, st situation, inner *host.Host, verbs
 				return err
 			}
 		}
-		for _, tw := range parts.Twins() {
+		for _, tw := range std.Twins() {
 			if err := w.Add(tw); err != nil {
 				return err
 			}
@@ -315,7 +315,7 @@ func (t *cueTwin) Call(w *sim.World, verb string, params map[string]any) (any, e
 	r := t.verbs[verb]
 	args := maps.Clone(params)
 	args["state"] = clone(t.state)
-	own := map[string]parts.Func{"twin": func(_ context.Context, stdin []byte, _ ...string) ([]byte, error) {
+	own := map[string]std.Func{"twin": func(_ context.Context, stdin []byte, _ ...string) ([]byte, error) {
 		var job struct {
 			Verb   string
 			Params struct {
@@ -336,7 +336,7 @@ func (t *cueTwin) Call(w *sim.World, verb string, params map[string]any) (any, e
 		}
 		return []byte("{}"), nil
 	}}
-	maps.Copy(own, parts.Effects(parts.In(w)))
+	maps.Copy(own, std.Effects(std.In(w)))
 	v, err := r.Give(context.WithoutCancel(t.ctx), args, t.inner.With(own))
 	if err != nil {
 		return nil, err
@@ -352,7 +352,7 @@ func (t *cueTwin) Call(w *sim.World, verb string, params map[string]any) (any, e
 func pureTwin(inner *host.Host) sim.Twin {
 	t := &sim.FuncTwin{ID: "parts", Handlers: map[string]sim.Handler{}}
 	for _, a := range inner.Cat.Adapters() {
-		if _, ok := parts.Plugins()[a.Name]; !ok {
+		if _, ok := std.Plugins()[a.Name]; !ok {
 			continue
 		}
 		for _, verb := range a.Verbs {
