@@ -19,7 +19,7 @@ This is the core's catalog: package `helm/routine` in the root module, which dep
 | `run.go` | `Run`: binds args to params, reads refs, checks each call again, then calls the verb |
 | `write.go` | `Set` and `SetDefault`: edits to the syntax tree that keep comments and layout |
 | `chain.go` | `SaveChain`: a press chain becomes a routine, with chosen values lifted into params |
-| `set.go` | `LoadSet`: routines loaded together, so `run` can call one another (at most 8 deep); `Stations`, `Buttons` |
+| `set.go` | `LoadSet`: routines loaded together, so `run` can call one another (at most 8 deep); `Placed`, `Buttons` |
 | `slot.go` | `Slot`: a picker for a param (choices, range, default), read from its constraint; `Fits`: one value against one param |
 | `make.go` | `MakePress` and `MakeFilter`: what was chosen on the phone, written as a routine and checked |
 

@@ -46,7 +46,7 @@ func TestButtons(t *testing.T) {
 	if strings.Join(got, " ") != "today=Today:event.list: step-2=Add event:event.create:title step-3=People:people:" {
 		t.Fatalf("buttons %v", got)
 	}
-	if got := set.Stations(); len(got) != 1 || got[0].Name != "calendar" {
+	if got := set.Placed("station"); len(got) != 1 || got[0].Name != "calendar" {
 		t.Fatalf("stations %v", got)
 	}
 }
@@ -140,5 +140,16 @@ steps: [{call: "event.list", title: "Today", as: "today"}, {run: "watch-list", t
 	}
 	if strings.Join(got, ",") != "Today" {
 		t.Errorf("buttons %v", got)
+	}
+}
+
+// A place is a host's word: any word loads, and the routine keeps only steps it can run.
+func TestPlaceIsTheHosts(t *testing.T) {
+	r := load(t, `name: "x", title: "X", place: "wall", steps: [{call: "task.list"}]`)
+	if r.Place != "wall" || !r.Placed() {
+		t.Fatalf("place %q placed %v", r.Place, r.Placed())
+	}
+	if r := load(t, `name: "x", title: "X", steps: [{call: "task.list"}]`); r.Placed() {
+		t.Fatal("no place is placed")
 	}
 }

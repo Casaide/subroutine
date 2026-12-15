@@ -11,14 +11,14 @@ import (
 	"cuelang.org/go/cue/parser"
 )
 
-// Set is routines loaded together, so one can run another, and stations can be listed.
+// Set is routines loaded together, so one can run another, and placed ones can be listed.
 type Set struct {
 	names    map[string]bool
 	routines map[string]*Routine
 	// absent: routines left out because a verb they need has no adapter here, and why.
 	absent map[string]error
-	// missing: station buttons left off because they run a routine not loaded here (a
-	// person without it). LoadEach shows the station without them; LoadSet refuses.
+	// missing: steps of placed routines left off because they run a routine not loaded here (a
+	// caller without it). LoadEach keeps the routine without them; LoadSet refuses.
 	missing []error
 }
 
@@ -150,9 +150,6 @@ func (s *Set) All() []*Routine {
 	return out
 }
 
-// Stations is the routines placed as stations, in their order, then by name.
-func (s *Set) Stations() []*Routine { return s.Placed("station") }
-
 // Placed is the routines with that place, in their order, then by name.
 func (s *Set) Placed(place string) []*Routine {
 	var out []*Routine
@@ -165,7 +162,7 @@ func (s *Set) Placed(place string) []*Routine {
 	return out
 }
 
-// Button is a top-level call or run of a routine: one press on the station's bank.
+// Button is a top-level call or run of a routine: one action a host can offer.
 type Button struct {
 	ID    string // the step's "as", else "step-N"
 	Title string
