@@ -168,3 +168,7 @@ A host with its own plugins implements `routine.Caller`; `routine.WithBudget` ca
 We don't know yet, and that's the experiment. The checker tells whoever's writing a routine exactly what's wrong and how to fix it, which suits Claude writing plugins and routines as much as a person pressing keys. What's still open is whether people who don't program will think in steps made of smaller steps, or whether that's just how programmers think.
 
 Next up: the built-in parts move out into ordinary plugins, plugins bring their own views as well as their verbs, and the rules checker moves to evidently's Go module so there's one implementation of the rules language.
+
+## Licence
+
+[Apache-2.0](LICENSE).
