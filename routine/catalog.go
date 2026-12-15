@@ -36,6 +36,7 @@ type Verb struct {
 	Edit    []string          // params a row asks for, filled in with the item's field of that name
 	Undo    *Undo             // how to take a press back, from what it returned
 	Danger  bool              // takes something away: shown last, apart from the rest
+	Wait    bool              // an act that may be kept while its source is away, and sent later
 	Words   []string          // what people call it, beyond its title
 }
 
@@ -144,8 +145,9 @@ func (c *Catalog) Verb(id string) (Verb, bool) {
 	confirm, _ := v.LookupPath(cue.ParsePath("confirm")).Bool()
 	row, _ := v.LookupPath(cue.ParsePath("row")).Bool()
 	danger, _ := v.LookupPath(cue.ParsePath("danger")).Bool()
+	wait, _ := v.LookupPath(cue.ParsePath("wait")).Bool()
 	vb := Verb{ID: id, Title: cmpOr(str("title"), id), Tier: str("tier"), Result: str("result"), Shape: str("shape"),
-		Items: str("items"), Item: str("item"), Confirm: confirm, Row: row, When: str("when"), Role: str("role"), On: str("on"), Danger: danger}
+		Items: str("items"), Item: str("item"), Confirm: confirm, Row: row, When: str("when"), Role: str("role"), On: str("on"), Danger: danger, Wait: wait}
 	vb.Browse = hasParam(v, "from") && hasParam(v, "before") && hasParam(v, "search")
 	vb.Pages = hasParam(v, "start") && hasParam(v, "limit")
 	v.LookupPath(cue.ParsePath("toggles")).Decode(&vb.Toggles)

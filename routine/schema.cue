@@ -41,6 +41,9 @@ package helm
 	confirm?: bool
 	// danger: it takes something away (Delete). Its button goes last, apart from the others.
 	danger?: bool
+	// wait: an act that may be kept while its source is away and sent once it's back (a
+	// tick on a list made offline), rather than refused.
+	wait?: bool
 	// on: the entity whose items it is offered on, when not its own ("Add item" on a page).
 	on?: #Name
 	// role is the least role that may call the verb: "admin" for the house's machinery.
