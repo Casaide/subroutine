@@ -133,3 +133,19 @@ func TestCheckSaysWhy(t *testing.T) {
 		}
 	}
 }
+
+// Two plugins can share an entity kind (a "check" anything can report) when they declare it
+// the same way; declared differently, it is still refused.
+func TestSharedEntity(t *testing.T) {
+	m := func(name, label string) []byte {
+		return []byte(`name: "` + name + `", version: "0.1.0"
+entities: check: {label: "` + label + `", state: "status"}
+verbs: "` + name + `.list": {tier: "read", result: "check", shape: "list", items: "checks", params: {}}`)
+	}
+	if _, err := NewCatalog(Facts{}, m("disks", "name"), m("services", "name")); err != nil {
+		t.Fatalf("the same entity twice: %v", err)
+	}
+	if _, err := NewCatalog(Facts{}, m("disks", "name"), m("services", "title")); err == nil || !strings.Contains(err.Error(), "entity check") {
+		t.Fatalf("a different entity of the same name: %v", err)
+	}
+}
