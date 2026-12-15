@@ -192,8 +192,12 @@ func (c *Catalog) addManifest(v cue.Value, applyPicks bool) error {
 	if ents, err := v.LookupPath(cue.ParsePath("entities")).Fields(); err == nil {
 		for ents.Next() {
 			e := ents.Selector().Unquoted()
-			if _, dup := c.entities[e]; dup {
-				return fmt.Errorf("manifest %s: entity %s is declared twice", name, e)
+			if old, dup := c.entities[e]; dup {
+				// shared by several plugins is fine, as long as they all mean the same thing
+				if old.Subsume(ents.Value()) != nil || ents.Value().Subsume(old) != nil {
+					return fmt.Errorf("manifest %s: entity %s is declared twice, differently", name, e)
+				}
+				continue
 			}
 			c.entities[e] = ents.Value()
 		}
