@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>Automate anything from your phone or your terminal, and see exactly what it'll do before it does it.</b><br>
+  <b>Build anything, on any device, and see exactly what it'll do before it does it.</b><br>
   Plugins in any language, routines you build from them, and tests that rehearse it all against fakes.
 </p>
 
