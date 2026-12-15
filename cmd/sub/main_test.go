@@ -212,3 +212,43 @@ func TestOneLinerFeedsMap(t *testing.T) {
 	}
 	t.Log(out)
 }
+
+// FORCE_COLOR=1 prints as a terminal would, for recording demos and CI logs.
+func TestForceColor(t *testing.T) {
+	if _, out, _ := sub(t, "run", "list.count in: [1, 2]"); strings.Contains(out, "\x1b[") {
+		t.Fatalf("piped output is coloured: %q", out)
+	}
+	t.Setenv("FORCE_COLOR", "1")
+	if _, out, _ := sub(t, "run", "list.count in: [1, 2]"); !strings.Contains(out, "\x1b[") || !strings.Contains(out, "\n  ") {
+		t.Fatalf("FORCE_COLOR output = %q", out)
+	}
+	t.Setenv("FORCE_COLOR", "0")
+	if _, out, _ := sub(t, "run", "list.count in: [1, 2]"); strings.Contains(out, "\x1b[") {
+		t.Fatalf("FORCE_COLOR=0 output is coloured: %q", out)
+	}
+}
+
+// A bare $ after an unnamed step is answered with a fix that reads the whole result.
+func TestBareDollarFix(t *testing.T) {
+	_, _, errs := sub(t, "run", "rand.int from: 1 to: 6 > num.mul a: 10 b: $")
+	if !strings.Contains(errs, "name the step that gives it, then read it: int = rand.int › … b: $int") {
+		t.Fatalf("errs = %q", errs)
+	}
+}
+
+// The README's examples keep working: the routines check, tidy's rehearsal is green, and
+// the broken tidy is caught.
+func TestExamples(t *testing.T) {
+	ex := filepath.Join("..", "..", "examples")
+	plugins := filepath.Join(ex, "plugins")
+	at := func(f string) string { return filepath.Join(ex, f) }
+	if code, out, errs := sub(t, "check", "-plugins", plugins, at("nearly-full.cue"), at("tidy.cue")); code != 0 {
+		t.Fatalf("check = %d %q %q", code, out, errs)
+	}
+	if code, out, errs := sub(t, "test", at("tidy.test.cue"), at("tidy.cue"), at("nearly-full.cue")); code != 0 {
+		t.Fatalf("test = %d %q %q", code, out, errs)
+	}
+	if code, out, _ := sub(t, "test", at("tidy.test.cue"), at("bugs/tidy.cue")); code != 1 || !strings.Contains(out, "fail leaves-room") {
+		t.Fatalf("the broken tidy passed: %q", out)
+	}
+}

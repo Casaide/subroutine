@@ -1,0 +1,17 @@
+#!/bin/sh
+# A pretend disks plugin: two reads and one act, with made-up disks.
+if [ "$1" = manifest ]; then
+  cat <<'CUE'
+name: "disks", version: "0.1.0"
+entities: volume: {label: "label", fields: percent: {kind: "percent", name: "full"}}
+verbs: {
+	"volume.list": {title: "Disks", tier: "read", result: "volume", shape: "list", items: "volumes", params: {}}
+	"volume.clean": {title: "Clear the cache", tier: "act", item: "id", params: id: string}
+}
+CUE
+  exit 0
+fi
+case "$(cat)" in
+*volume.list*) echo '{"volumes": [{"id": "media", "label": "Media", "percent": 94}, {"id": "photos", "label": "Photos", "percent": 71}, {"id": "system", "label": "System", "percent": 40}]}' ;;
+*volume.clean*) echo '{}' ;;
+esac

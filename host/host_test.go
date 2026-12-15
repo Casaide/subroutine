@@ -106,3 +106,26 @@ func TestWorld(t *testing.T) {
 		t.Error("the real world has no rand")
 	}
 }
+
+// -plugins ./plugins works as well as an absolute path.
+func TestRelativePluginDir(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "plugins"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "plugins", "disks"), []byte(disks), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(dir)
+	h, err := New(context.Background(), "plugins")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := h.Load([]byte(nearlyFull))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v, err := r.Give(context.Background(), nil, h); err != nil || fmt.Sprint(v) != "1" {
+		t.Fatalf("give = %v, %v", v, err)
+	}
+}

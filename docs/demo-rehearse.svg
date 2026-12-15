@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="609" height="337" viewBox="0 0 609 337" role="img" aria-label="sub test">
+<style>text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace;font-size:14px;white-space:pre}.l{opacity:0;animation:in .25s ease-out forwards}@keyframes in{to{opacity:1}}@media (prefers-reduced-motion:reduce){.l{animation:none;opacity:1}}</style>
+<rect width="609" height="337" rx="10" fill="#120D0B" stroke="#33261F"/>
+<path d="M0 10 A10 10 0 0 1 10 0 H599 A10 10 0 0 1 609 10 V24 H0 Z" fill="#1B1412"/>
+<path d="M16 8 H38 L32 16 H10 Z" fill="#E8785A"/>
+<path d="M46 8 H68 L62 16 H40 Z" fill="#F2B33D"/>
+<path d="M76 8 H98 L92 16 H70 Z" fill="#5CC8C0"/>
+<text x="305" y="16.5" fill="#8A7A6C" text-anchor="middle" style="font-size:12px">sub test</text>
+<text class="l" style="animation-delay:0.60s" x="18" y="47.0" xml:space="preserve"><tspan fill="#EFE6DA" fill-opacity="0.6">$ </tspan><tspan fill="#EFE6DA" font-weight="700">sub test tidy.test.cue tidy.cue nearly-full.cue</tspan></text>
+<text class="l" style="animation-delay:0.65s" x="18" y="66.0" xml:space="preserve"><tspan fill="#8CC9A0" font-weight="700">pass</tspan><tspan fill="#EFE6DA"> </tspan><tspan fill="#EFE6DA" font-weight="700">cleans-full</tspan><tspan fill="#EFE6DA">: Cleans the full one</tspan></text>
+<text class="l" style="animation-delay:0.70s" x="18" y="85.0" xml:space="preserve"><tspan fill="#8CC9A0" font-weight="700">pass</tspan><tspan fill="#EFE6DA"> </tspan><tspan fill="#EFE6DA" font-weight="700">leaves-room</tspan><tspan fill="#EFE6DA">: Never cleans a disk that has room</tspan></text>
+<text class="l" style="animation-delay:0.75s" x="18" y="104.0" xml:space="preserve"><tspan fill="#8CC9A0" font-weight="700">pass</tspan><tspan fill="#EFE6DA"> </tspan><tspan fill="#EFE6DA" font-weight="700">stops-on-failure</tspan><tspan fill="#EFE6DA">: A failed step stops the routine</tspan></text>
+<text class="l" style="animation-delay:0.80s" x="18" y="123.0" xml:space="preserve"><tspan fill="#EFE6DA" fill-opacity="0.6">60 runs, 3 rules</tspan></text>
+<text class="l" style="animation-delay:0.85s" x="18" y="142.0" xml:space="preserve"></text>
+<text class="l" style="animation-delay:1.45s" x="18" y="161.0" xml:space="preserve"><tspan fill="#EFE6DA" fill-opacity="0.6">$ </tspan><tspan fill="#EFE6DA" font-weight="700">sub test tidy.test.cue bugs/tidy.cue</tspan></text>
+<text class="l" style="animation-delay:1.50s" x="18" y="180.0" xml:space="preserve"><tspan fill="#8CC9A0" font-weight="700">pass</tspan><tspan fill="#EFE6DA"> </tspan><tspan fill="#EFE6DA" font-weight="700">cleans-full</tspan><tspan fill="#EFE6DA">: Cleans the full one</tspan></text>
+<text class="l" style="animation-delay:1.55s" x="18" y="199.0" xml:space="preserve"><tspan fill="#FF5C8A" font-weight="700">fail</tspan><tspan fill="#EFE6DA"> </tspan><tspan fill="#EFE6DA" font-weight="700">leaves-room</tspan><tspan fill="#EFE6DA">: Never cleans a disk that has room</tspan></text>
+<text class="l" style="animation-delay:1.60s" x="18" y="218.0" xml:space="preserve"><tspan fill="#EFE6DA">  </tspan><tspan fill="#9DB2D9" font-weight="700">all-fine seed 1</tspan><tspan fill="#EFE6DA">: never volume.cleaned {id: system}: matching event</tspan></text>
+<text class="l" style="animation-delay:1.65s" x="18" y="237.0" xml:space="preserve"><tspan fill="#EFE6DA">  </tspan><tspan fill="#9DB2D9" font-weight="700">all-fine seed 2</tspan><tspan fill="#EFE6DA">: never volume.cleaned {id: system}: matching event</tspan></text>
+<text class="l" style="animation-delay:1.70s" x="18" y="256.0" xml:space="preserve"><tspan fill="#EFE6DA">  </tspan><tspan fill="#9DB2D9" font-weight="700">all-fine seed 3</tspan><tspan fill="#EFE6DA">: never volume.cleaned {id: system}: matching event</tspan></text>
+<text class="l" style="animation-delay:1.75s" x="18" y="275.0" xml:space="preserve"><tspan fill="#EFE6DA">  </tspan><tspan fill="#EFE6DA" fill-opacity="0.6">and 2 more</tspan></text>
+<text class="l" style="animation-delay:1.80s" x="18" y="294.0" xml:space="preserve"><tspan fill="#8CC9A0" font-weight="700">pass</tspan><tspan fill="#EFE6DA"> </tspan><tspan fill="#EFE6DA" font-weight="700">stops-on-failure</tspan><tspan fill="#EFE6DA">: A failed step stops the routine</tspan></text>
+<text class="l" style="animation-delay:1.85s" x="18" y="313.0" xml:space="preserve"><tspan fill="#EFE6DA" fill-opacity="0.6">60 runs, 3 rules</tspan></text>
+</svg>

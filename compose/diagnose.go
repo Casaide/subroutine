@@ -256,11 +256,14 @@ func (d Draft) nameIt(cat *routine.Catalog, seen map[string]any, path, param, re
 		if fn != "scan" {
 			name = fn
 		}
-		read := "$" + name + "." + root
+		what, read := "its "+root, "$"+name+"."+root
+		if root == "" { // a bare $: the whole result
+			what, read = "it", "$"+name
+		}
 		if rest != "" {
 			read += "." + rest
 		}
-		out = append(out, diag.Fix{Say: fmt.Sprintf("name the step that gives it, then read its %s: %s = %s › … %s: %s", root, name, id, param, read),
+		out = append(out, diag.Fix{Say: fmt.Sprintf("name the step that gives it, then read %s: %s = %s › … %s: %s", what, name, id, param, read),
 			Step: before, Field: "as", Value: name})
 		break
 	}
