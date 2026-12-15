@@ -27,7 +27,7 @@ verbs: {
 		params: {id: string, who: string}
 		pick: who: {from: "person.list", live: "status", liveIs: "free"}
 	}
-	"event.cancel": {title: "Cancel", tier: "act", confirm: true, item: "id", params: id: string}
+	"event.cancel": {title: "Cancel", tier: "act", confirm: true, wait: true, item: "id", params: id: string}
 	"event.create": {title: "Add event", tier: "act", result: "event", params: {title: string & !="", when: string}}
 }
 `
@@ -78,7 +78,7 @@ func TestItemVerbs(t *testing.T) {
 	if strings.Join(got, " ") != "event.cancel:id event.get:id event.invite:id" {
 		t.Fatalf("item verbs %v", got)
 	}
-	if v, _ := c.Verb("event.cancel"); !v.Confirm || v.Tier != "act" {
+	if v, _ := c.Verb("event.cancel"); !v.Confirm || !v.Wait || v.Tier != "act" {
 		t.Fatalf("cancel %+v", v)
 	}
 }
