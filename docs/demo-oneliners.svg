@@ -8,7 +8,7 @@
 <text x="402" y="16.5" fill="#8A7A6C" text-anchor="middle" style="font-size:12px">sub run</text>
 <text class="l" style="animation-delay:0.60s" x="18" y="47.0" xml:space="preserve"><tspan fill="#EFE6DA" fill-opacity="0.6">$ </tspan><tspan fill="#EFE6DA" font-weight="700">sub run &#39;roll = rand.int from: 1 to: 6 &gt; num.mul a: 10 b: $roll.value&#39;</tspan></text>
 <text class="l" style="animation-delay:0.65s" x="18" y="66.0" xml:space="preserve"><tspan fill="#EFE6DA" font-weight="700">{</tspan></text>
-<text class="l" style="animation-delay:0.70s" x="18" y="85.0" xml:space="preserve"><tspan fill="#EFE6DA">  </tspan><tspan fill="#9DB2D9" font-weight="700">&#34;value&#34;</tspan><tspan fill="#EFE6DA">: </tspan><tspan fill="#5CC8C0">50</tspan></text>
+<text class="l" style="animation-delay:0.70s" x="18" y="85.0" xml:space="preserve"><tspan fill="#EFE6DA">  </tspan><tspan fill="#9DB2D9" font-weight="700">&#34;value&#34;</tspan><tspan fill="#EFE6DA">: </tspan><tspan fill="#5CC8C0">10</tspan></text>
 <text class="l" style="animation-delay:0.75s" x="18" y="104.0" xml:space="preserve"><tspan fill="#EFE6DA" font-weight="700">}</tspan></text>
 <text class="l" style="animation-delay:0.80s" x="18" y="123.0" xml:space="preserve"></text>
 <text class="l" style="animation-delay:1.40s" x="18" y="142.0" xml:space="preserve"><tspan fill="#EFE6DA" fill-opacity="0.6">$ </tspan><tspan fill="#EFE6DA" font-weight="700">sub run -plugins plugins &#39;w = weather.now city: &#34;Lisbon&#34; &gt; text.has a: $w.sky b: &#34;clear&#34;&#39;</tspan></text>
