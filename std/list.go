@@ -1,7 +1,8 @@
-// Package parts are Helm's own small routines, the pieces that sit between reads and acts
-// in a chain: narrowing, sorting and counting lists. Each is an in-process plugin, so it is
-// a key like any adapter's verb.
-package parts
+// Package std is the standard plugins: list, num, text and map for the pieces that sit
+// between reads and acts in a chain (narrowing, sorting, counting, sums), and time and rand
+// over a World. They are ordinary plugins written against package plugin and checked by
+// plugintest like any other; a host loads them the way it loads a folder of executables.
+package std
 
 import (
 	"cmp"
@@ -10,16 +11,17 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+
+	"github.com/casaide/subroutine/plugin"
 )
 
 //go:embed list.cue
 var listManifest []byte
 
-// Func is a part as an in-process plugin: given args ["manifest"] it gives its manifest,
-// otherwise it answers one call ({"verb", "params"} as JSON) with its result as JSON.
-type Func = func(ctx context.Context, stdin []byte, args ...string) ([]byte, error)
+// Func is a plugin, as package plugin defines it.
+type Func = plugin.Func
 
-// Plugins are the language's own parts, by name.
+// Plugins are the standard plugins that need no World, by name.
 func Plugins() map[string]Func {
 	return map[string]Func{"list": List(), "num": num(), "text": text(), "map": mapParts()}
 }

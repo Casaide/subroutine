@@ -33,7 +33,7 @@ import (
 	"github.com/casaide/subroutine/compose"
 	"github.com/casaide/subroutine/diag"
 	"github.com/casaide/subroutine/host"
-	"github.com/casaide/subroutine/parts"
+	"github.com/casaide/subroutine/std"
 	"github.com/casaide/subroutine/routine"
 	"github.com/casaide/subroutine/suite"
 	"github.com/casaide/subroutine/syntax"
@@ -247,7 +247,7 @@ func testFiles(ctx context.Context, files []string, plugins string, seeds int, s
 	if seeds > 0 {
 		s.Seeds = seeds
 	}
-	h, err := host.NewIn(ctx, plugins, parts.Real(), s.Manifests()...)
+	h, err := host.NewIn(ctx, plugins, std.Real(), s.Manifests()...)
 	if err != nil {
 		fmt.Fprintln(stderr, "sub:", err)
 		return 1

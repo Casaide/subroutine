@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/casaide/subroutine/parts"
+	"github.com/casaide/subroutine/std"
 )
 
 // disks is a CLI plugin in a few lines of shell: a manifest, a read and an act.
@@ -89,7 +89,7 @@ func TestTry(t *testing.T) {
 // Time and chance come from the world the host is given: the real one by default.
 func TestWorld(t *testing.T) {
 	at := time.Date(2026, 12, 12, 16, 30, 0, 0, time.UTC)
-	h, err := NewIn(context.Background(), "", parts.World{Now: func() time.Time { return at }, Int: func(lo, hi int) int { return lo }})
+	h, err := NewIn(context.Background(), "", std.World{Now: func() time.Time { return at }, Int: func(lo, hi int) int { return lo }})
 	if err != nil {
 		t.Fatal(err)
 	}
