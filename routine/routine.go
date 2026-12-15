@@ -583,3 +583,16 @@ func every(s string) time.Duration {
 	unit := map[byte]time.Duration{'m': time.Minute, 'h': time.Hour, 'd': 24 * time.Hour}[s[len(s)-1]]
 	return time.Duration(n) * unit
 }
+
+// Steps are the routine's steps in their stored form ({call, with, as}, {if, then, else}…),
+// as a reader or the composer shows them; nil if they can't be read.
+func (r *Routine) Steps() []any {
+	var raw []any
+	if r.value.LookupPath(cue.ParsePath("steps")).Decode(&raw) != nil {
+		return nil
+	}
+	return raw
+}
+
+// EveryText is how often it starts by itself, as written ("15m"), or "".
+func (r *Routine) EveryText() string { return r.every }

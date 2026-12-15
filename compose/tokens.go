@@ -14,17 +14,37 @@ import (
 // of flow, a brace, or a gap the cursor can be put in.
 type Tok struct {
 	Text  string
-	Kind  string // "cat", "name", "label", "value", "hole", "word", "brace", "gap"
+	Kind  string // "cat", "name", "label", "value", "hole", "word", "brace", "gap", "open", "sep"
 	Step  string // the step it is part of: a tap picks it
 	Field string // for a value or hole: the field a tap opens ("with.id", "if.than")
 	Gap   string // for a gap: the cursor it puts
 	Here  bool   // the gap the cursor is in
 	Hue   string // what it works on: a verb's category, "flow", "my"
+	// Open is, for a routine's step run inside this one, the path a tap opens or closes:
+	// its own steps shown in place, in { }, the way it would run them.
+	Open string
+	// Inner: a part of a routine shown opened inside the draft. It reads; it isn't edited
+	// here (its step paths are the opened step's path, "/", then its own).
+	Inner bool
+}
+
+// Inside is which routines run by the draft are shown opened, and where their steps come
+// from: Open holds the paths of the opened steps ("2", "2/0" for one opened inside it),
+// Steps gives a routine's steps by name, or nil for one that isn't known.
+type Inside struct {
+	Open  map[string]bool
+	Steps func(name string) []any
 }
 
 // Tokens are the draft as one run of parts, the way it reads as pseudo-code, with a gap
 // before, between and after the steps of every list, cursor being the one it is in.
 func (d Draft) Tokens(cat *routine.Catalog, cursor string) []Tok {
+	return d.TokensInside(cat, cursor, Inside{})
+}
+
+// TokensInside is Tokens with the routines in.Open opened in place.
+func (d Draft) TokensInside(cat *routine.Catalog, cursor string, in Inside) []Tok {
+	d.in = &in
 	var out []Tok
 	if d.Every != "" {
 		out = append(out, Tok{Text: "time.", Kind: "cat", Step: "start", Hue: "time"}, Tok{Text: "every", Kind: "name", Step: "start", Hue: "time"},
@@ -112,7 +132,7 @@ func (d Draft) step(cat *routine.Catalog, s Step, path, cursor string) []Tok {
 		for _, k := range slices.Sorted(keys(with)) {
 			out = append(out, arg(k, with[k])...)
 		}
-		return out
+		return append(out, d.inside(cat, id, path)...)
 	case s["if"] != nil:
 		out := append(verb("flow.if", "flow"), cond("if")...)
 		if s["for"] != nil {
@@ -223,3 +243,48 @@ func plainWord(s string) bool {
 	}
 	return true
 }
+
+// inside is the toggle after a routine's step: {…} while it is closed; open, its steps in
+// { }, read only, the braces closing it again. A routine already open further out (one
+// that runs itself) and one that isn't known only show {…}.
+func (d Draft) inside(cat *routine.Catalog, id, path string) []Tok {
+	if d.in == nil || d.in.Steps == nil {
+		return nil
+	}
+	key := d.prefix + path
+	steps := d.in.Steps(id)
+	if steps == nil {
+		return nil
+	}
+	if !d.in.Open[key] || slices.Contains(d.chain, id) || len(d.chain) >= maxInside {
+		return []Tok{{Text: "{…}", Kind: "open", Step: path, Open: path, Hue: "my"}}
+	}
+	inner := Draft{Steps: steps, in: d.in, prefix: key + "/", chain: append(slices.Clone(d.chain), id)}
+	out := []Tok{{Text: "{", Kind: "brace", Step: path, Open: path, Hue: "my"}}
+	for _, t := range inner.list(cat, steps, "", "") {
+		if t.Kind == "gap" { // between its steps: a separator to read, not a cursor
+			if l := out[len(out)-1]; l.Kind != "sep" && !(l.Kind == "brace" && strings.HasSuffix(l.Text, "{")) {
+				out = append(out, Tok{Text: "›", Kind: "sep", Step: path + "/" + t.Gap, Inner: true})
+			}
+			continue
+		}
+		if t.Kind == "brace" && t.Text == "}" && out[len(out)-1].Kind == "sep" {
+			out = out[:len(out)-1]
+		}
+		if t.Step != "" {
+			t.Step = path + "/" + t.Step
+		}
+		if t.Open != "" {
+			t.Open = path + "/" + t.Open
+		}
+		t.Inner, t.Field = true, ""
+		out = append(out, t)
+	}
+	if out[len(out)-1].Kind == "sep" {
+		out = out[:len(out)-1]
+	}
+	return append(out, Tok{Text: "}", Kind: "brace", Step: path, Open: path, Hue: "my"})
+}
+
+// maxInside is how deep routines open inside each other.
+const maxInside = 6
