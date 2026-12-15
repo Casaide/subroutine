@@ -91,7 +91,7 @@ func Parse(src []byte) (*Suite, error) {
 		for it.Next() {
 			var t twin
 			if m := it.Value().LookupPath(cue.ParsePath("manifest")); m.Exists() {
-				b, err := format.Node(m.Syntax(cue.Final()))
+				b, err := format.Node(m.Syntax(cue.Raw(), cue.Optional(true), cue.Definitions(true), cue.Docs(true)))
 				if err != nil {
 					return nil, fmt.Errorf("test: twin %s manifest: %w", it.Selector(), err)
 				}
@@ -237,7 +237,11 @@ func (s *Suite) setup(ctx context.Context, st situation, inner *host.Host, verbs
 		for _, t := range s.twins {
 			state := clone(t.State)
 			maps.Copy(state, clone(st.State[t.Name]))
-			if err := w.Add(&cueTwin{name: t.Name, state: state, inner: inner, verbs: verbs, ctx: ctx}); err != nil {
+			own := map[string]*routine.Routine{} // only this twin's verbs: two twins never both answer one
+			for verb := range t.Verbs {
+				own[verb] = verbs[verb]
+			}
+			if err := w.Add(&cueTwin{name: t.Name, state: state, inner: inner, verbs: own, ctx: ctx}); err != nil {
 				return err
 			}
 		}

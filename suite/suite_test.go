@@ -90,3 +90,50 @@ func TestParseRefuses(t *testing.T) {
 		}
 	}
 }
+
+// Two twins each answer only their own verbs, and a twin's optional params survive the trip
+// from the test file into the catalog.
+func TestTwoTwinsAndOptionalParams(t *testing.T) {
+	s, err := Parse([]byte(`test: "both"
+twins: {
+	lamp: {
+		manifest: {name: "lamp", version: "0.1.0", verbs: "lamp.on": {tier: "act", params: {room: string, colour?: string | *""}}}
+		verbs: "lamp.on": [{call: "twin.record", with: {type: "lamp.lit", data: {room: "$room", colour: "$colour"}}}]
+	}
+	door: {
+		manifest: {name: "door", version: "0.1.0", verbs: "door.lock": {tier: "act", params: {}}}
+		verbs: "door.lock": [{call: "twin.record", with: {type: "door.locked", data: {}}}]
+	}
+}
+situations: calm: title: "An evening"
+rules: {
+	lit: {title: "The lamp is lit", check: "expect lamp.lit {room: hall}"}
+	locked: {title: "The door is locked", check: "expect door.locked"}
+}
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	h, err := host.NewIn(ctx, "", std.Real(), s.Manifests()...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	set, err := h.LoadSet(map[string][]byte{"both.cue": []byte(`name: "both", title: "Both", params: {}, steps: [
+	{call: "lamp.on", with: room: "hall"},
+	{call: "door.lock"},
+]`)})
+	if err != nil {
+		t.Fatalf("an optional param was dropped: %v", err)
+	}
+	s.Seeds = 2
+	rep, err := s.Run(ctx, h.Cat, set)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, v := range rep.Verdicts {
+		if v.Status != check.Met {
+			t.Errorf("%s: %s %s", v.ID, v.Status, v.Reason)
+		}
+	}
+}
