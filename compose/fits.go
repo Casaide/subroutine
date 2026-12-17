@@ -180,9 +180,13 @@ func (d Draft) Fits(cat *routine.Catalog, cursor string, may func(verb string) b
 		if len(with) > 0 {
 			s["with"] = with
 		}
-		if vb.Result != "" && vb.Result != "none" {
-			kind, _, _ := strings.Cut(id, ".")
+		switch kind, fn, _ := strings.Cut(id, "."); {
+		case vb.Result != "" && vb.Result != "none":
 			s["as"] = fresh(cmp.Or(vb.Items, vb.Result, kind)) // a list is named for its items
+		case vb.Result == "" && vb.Tier == "read":
+			// a part that reads what came in (list.first, list.count): named for what it does,
+			// so the step after takes what it gave, not what came before it
+			s["as"] = fresh(fn)
 		}
 		note := strings.ToLower(vb.Title)
 		if note == id { // an untitled verb: its name is on the key already

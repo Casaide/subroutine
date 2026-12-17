@@ -8,8 +8,8 @@ import (
 
 	"github.com/casaide/subroutine/compose"
 	"github.com/casaide/subroutine/host"
-	"github.com/casaide/subroutine/std"
 	"github.com/casaide/subroutine/routine"
+	"github.com/casaide/subroutine/std"
 )
 
 const radios = `name: "radios", version: "0.1.0"
@@ -39,7 +39,8 @@ func same(t *testing.T, a, b compose.Draft) bool {
 }
 
 // Every example reads back as the same steps it was printed from: the text is the stored
-// form, one to one.
+// form, one to one, but for the names of steps piped on (Parse names them afresh), so the
+// steps read back print as the same text.
 func TestRoundTrip(t *testing.T) {
 	cat := catalog(t)
 	for _, ex := range compose.Examples() {
@@ -55,7 +56,7 @@ func TestRoundTrip(t *testing.T) {
 			continue
 		}
 		back.Steps = normal(back.Steps)
-		if !same(t, d, back) {
+		if again := String(cat, back); again != text || len(back.Steps) != len(d.Steps) {
 			ja, _ := json.Marshal(d)
 			jb, _ := json.Marshal(back)
 			t.Errorf("%s doesn't read back:\n%s\n%s\n%s", ex.Name, text, ja, jb)
@@ -80,7 +81,7 @@ func TestPrint(t *testing.T) {
 			map[string]any{"call": "notice.tell", "with": map[string]any{"title": "The car is near"}},
 		}},
 	}}
-	want := `title "Car is near" › time.every 5m › around = bluetooth.scan › car = list.where in: $around.devices field: name op: "=" value: Car › flow.if $car.items notEmpty once $car.items { notice.tell title: "The car is near" }`
+	want := `title "Car is near" › time.every 5m › bluetooth.scan › car = list.where field: name op: "=" value: Car › flow.if $car.items notEmpty once $car.items { notice.tell title: "The car is near" }`
 	if got := String(cat, d); got != want {
 		t.Errorf("got\n%s\nwant\n%s", got, want)
 	}
@@ -94,7 +95,7 @@ func TestParseFeeds(t *testing.T) {
 		t.Fatal(errs)
 	}
 	got := String(cat, d)
-	want := "scan1 = radio.scan › sort2 = list.sort in: $scan1.devices field: rssi desc: true › list.first in: $sort2.items n: 3"
+	want := "radio.scan › list.sort field: rssi desc: true › list.first n: 3"
 	if got != want {
 		t.Errorf("got\n%s\nwant\n%s", got, want)
 	}
@@ -166,14 +167,14 @@ func TestComposerLineIsTheText(t *testing.T) {
 func TestParseNameEqualsValue(t *testing.T) {
 	cat := catalog(t)
 	for text, want := range map[string]string{
-		"radio.scan > list.sort field=rssi":                   "scan1 = radio.scan › list.sort in: $scan1.devices field: rssi",
-		"radio.scan > list.sort field=rssi desc=true":         "scan1 = radio.scan › list.sort in: $scan1.devices field: rssi desc: true",
-		"radio.scan > list.sort field=rssi > list.first n=3":  "scan1 = radio.scan › sort2 = list.sort in: $scan1.devices field: rssi › list.first in: $sort2.items n: 3",
+		"radio.scan > list.sort field=rssi":                   "radio.scan › list.sort field: rssi",
+		"radio.scan > list.sort field=rssi desc=true":         "radio.scan › list.sort field: rssi desc: true",
+		"radio.scan > list.sort field=rssi > list.first n=3":  "radio.scan › list.sort field: rssi › list.first n: 3",
 		`notice.tell title="hi there"`:                        `notice.tell title: "hi there"`,
-		"scan = radio.scan › list.count in=$scan.devices":     "scan = radio.scan › list.count in: $scan.devices",
-		`radio.scan > list.where field=rssi op=">" value=-70`: `scan1 = radio.scan › list.where in: $scan1.devices field: rssi op: ">" value: -70`,
-		`radio.scan > list.where field=rssi op=> value=-70`:   `scan1 = radio.scan › list.where in: $scan1.devices field: rssi op: ">" value: -70`,
-		`radio.scan > list.where field=rssi op=>= value=-70`:  `scan1 = radio.scan › list.where in: $scan1.devices field: rssi op: ">=" value: -70`,
+		"scan = radio.scan › list.count in=$scan.devices":     "radio.scan › list.count",
+		`radio.scan > list.where field=rssi op=">" value=-70`: `radio.scan › list.where field: rssi op: ">" value: -70`,
+		`radio.scan > list.where field=rssi op=> value=-70`:   `radio.scan › list.where field: rssi op: ">" value: -70`,
+		`radio.scan > list.where field=rssi op=>= value=-70`:  `radio.scan › list.where field: rssi op: ">=" value: -70`,
 	} {
 		d, _, errs := Parse(cat, text)
 		if len(errs) > 0 {
@@ -202,7 +203,7 @@ func TestParseFeedsMaps(t *testing.T) {
 	if len(errs) > 0 {
 		t.Fatal(errs)
 	}
-	want := "scan1 = radio.scan › first2 = list.first in: $scan1.devices › map.get in: $first2 key: items"
+	want := "radio.scan › list.first › map.get key: items"
 	if got := String(cat, d); got != want {
 		t.Errorf("got\n%s\nwant\n%s", got, want)
 	}
@@ -215,7 +216,7 @@ func TestParseFeedsValue(t *testing.T) {
 	if len(errs) > 0 {
 		t.Fatal(errs)
 	}
-	want := "scan1 = radio.scan › sort2 = list.sort in: $scan1.devices field: rssi › get3 = list.get in: $sort2.items at: 0 › map.get in: $get3.value key: name"
+	want := "radio.scan › list.sort field: rssi › list.get at: 0 › map.get key: name"
 	if got := String(cat, d); got != want {
 		t.Errorf("got\n%s\nwant\n%s", got, want)
 	}

@@ -28,9 +28,10 @@ type Draft struct {
 	// Params are the names a routine file takes ($n), so its steps can read them.
 	Params []string `json:"p,omitempty"`
 
-	in     *Inside  // while reading: which routines are opened, and their steps
-	prefix string   // while reading an opened routine: the path it was opened at, and "/"
-	chain  []string // the routines opened around it, so one that runs itself stops
+	in     *Inside           // while reading: which routines are opened, and their steps
+	prefix string            // while reading an opened routine: the path it was opened at, and "/"
+	chain  []string          // the routines opened around it, so one that runs itself stops
+	pipes  map[string]string // while reading: the steps fed as a pipe (see Pipes)
 }
 
 // blocks are the fields of a step that hold steps, in the order they read.

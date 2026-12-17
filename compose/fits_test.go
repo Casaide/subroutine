@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/casaide/subroutine/host"
-	"github.com/casaide/subroutine/std"
 	"github.com/casaide/subroutine/routine"
+	"github.com/casaide/subroutine/std"
 )
 
 const disks = `name: "disks", version: "0.1.0"
@@ -53,6 +53,11 @@ func TestFits(t *testing.T) {
 	keys = d.Fits(cat, cur, all, nil)
 	if got := ids(keys, 6); got != "flow.each list.where flow.if list.count list.first list.sort" {
 		t.Errorf("after a list: %s", got)
+	}
+	// a list part is named, so the step after it takes what it gave
+	first, cur1 := d.Insert(cur, find(t, keys, "list.first").Step)
+	if c := find(t, first.Fits(cat, cur1, all, nil), "list.count"); c.Step["with"].(map[string]any)["in"] != "$first.items" {
+		t.Errorf("after list.first, count takes %v", c.Step)
 	}
 	d, cur = d.Insert(cur, find(t, keys, "flow.each").Step)
 	keys = d.Fits(cat, cur, all, nil)

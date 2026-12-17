@@ -1,8 +1,10 @@
 // Package syntax is Subroutine's one text form: what the composer line shows, what sub run
 // takes and sub say prints. It is the stored form (CUE) written for people, one to one:
-// Print then Parse gives back the same steps.
+// Print then Parse gives back the same steps. A step named only for the next to read, in
+// the param a press would fill anyway, is a pipe: its name and that param are left out
+// (Parse names it afresh), so most lines read as one action into the next.
 //
-//	around = bluetooth.scan › car = list.where in: $around.devices field: name op: = value: Car
+//	bluetooth.scan › car = list.where field: name op: = value: Car
 //	  › flow.if $car.items notEmpty once $car.items { notice.tell title: "The car is near" }
 //
 // Steps are joined by › (or >, ; or a new line); a step is [name =] verb [label: value]...,
@@ -26,7 +28,7 @@ import (
 // Print is the draft in Subroutine's text form, on one line, with where each step and
 // field sits in it.
 func Print(cat *routine.Catalog, d compose.Draft) diag.Source {
-	p := printer{cat: cat, src: diag.Source{Spans: map[string]diag.Range{}}}
+	p := printer{cat: cat, src: diag.Source{Spans: map[string]diag.Range{}}, pipes: d.Pipes(cat)}
 	var head []string
 	if d.Title != "" {
 		head = append(head, "title "+quote(d.Title))
@@ -53,9 +55,10 @@ func Print(cat *routine.Catalog, d compose.Draft) diag.Source {
 func String(cat *routine.Catalog, d compose.Draft) string { return Print(cat, d).Text }
 
 type printer struct {
-	cat *routine.Catalog
-	b   strings.Builder
-	src diag.Source
+	cat   *routine.Catalog
+	pipes map[string]string // steps fed by the one before: no name, no fed param
+	b     strings.Builder
+	src   diag.Source
 }
 
 func (p *printer) write(s string) { p.b.WriteString(s) }
@@ -92,7 +95,7 @@ func (p *printer) step(s compose.Step, path string) {
 	as, _ := s["as"].(string)
 	switch {
 	case s["call"] != nil || s["run"] != nil:
-		if as != "" {
+		if as != "" && p.pipes[compose.Next(path)] == "" {
 			p.write(as + " = ")
 		}
 		verb, _ := s["call"].(string)
@@ -105,6 +108,9 @@ func (p *printer) step(s compose.Step, path string) {
 		p.mark(path+" call", at)
 		with, _ := s["with"].(map[string]any)
 		for _, k := range p.order(verb, with) {
+			if p.pipes[path] == "with."+k {
+				continue
+			}
 			p.write(" ")
 			at := p.b.Len()
 			p.write(k + ": " + Value(with[k]))
