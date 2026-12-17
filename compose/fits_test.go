@@ -69,7 +69,7 @@ func TestFits(t *testing.T) {
 		t.Errorf("the draft doesn't load: %v\n%s", err, d.Source())
 	}
 	got := tokens(d.Tokens(cat, "1.do.1"))
-	want := "› volumes = volume.list › flow.each $volumes.volumes as volume { › volume.clean id: $volume.id [›] } ›"
+	want := "› volume.list › flow.each as volume { › volume.clean id: $volume.id [›] } ›"
 	if got != want {
 		t.Errorf("tokens:\n%s\n%s", got, want)
 	}

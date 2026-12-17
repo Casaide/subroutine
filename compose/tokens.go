@@ -102,6 +102,9 @@ func (d Draft) step(cat *routine.Catalog, s Step, path, cursor string) []Tok {
 			opTok.Text = op // an operator reads as itself
 		}
 		out := []Tok{val(field+".value", c["value"]), opTok}
+		if field == "if" && d.pipes[path] == "if" {
+			out = out[1:] // fed by the step before: the › says it
+		}
 		if op != "empty" && op != "notEmpty" {
 			out = append(out, val(field+".than", c["than"]))
 		}
@@ -143,7 +146,10 @@ func (d Draft) step(cat *routine.Catalog, s Step, path, cursor string) []Tok {
 			out = append(out, word("for"), val("for", s["for"]))
 		}
 		if s["once"] != nil {
-			out = append(out, word("once"), val("once", s["once"]))
+			out = append(out, word("once"))
+			if d.pipes[path] != "if" {
+				out = append(out, val("once", s["once"]))
+			}
 		}
 		out = append(out, block("then")...)
 		if _, ok := s["else"]; ok {
@@ -151,7 +157,11 @@ func (d Draft) step(cat *routine.Catalog, s Step, path, cursor string) []Tok {
 		}
 		return out
 	case s["each"] != nil:
-		out := append(verb("flow.each", "flow"), val("each", s["each"]), word("as"), val("as", s["as"]))
+		out := verb("flow.each", "flow")
+		if d.pipes[path] != "each" {
+			out = append(out, val("each", s["each"]))
+		}
+		out = append(out, word("as"), val("as", s["as"]))
 		if m, ok := s["max"]; ok {
 			out = append(out, word("max"), val("max", m))
 		}

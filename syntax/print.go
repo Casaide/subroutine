@@ -15,6 +15,7 @@ package syntax
 
 import (
 	"encoding/json"
+	"fmt"
 	"slices"
 	"sort"
 	"strconv"
@@ -131,12 +132,22 @@ func (p *printer) step(s compose.Step, path string) {
 		p.mark(path+" give", at)
 	case s["if"] != nil:
 		p.write("flow.if ")
-		p.cond(s["if"], path, "if")
+		fed := p.pipes[path] == "if"
+		if fed { // fed by the step before: only the test
+			m, _ := s["if"].(map[string]any)
+			p.write(fmt.Sprint(m["op"]))
+		} else {
+			p.cond(s["if"], path, "if")
+		}
 		if n, ok := s["for"]; ok {
 			p.write(" for " + Value(n))
 		}
 		if o, ok := s["once"].(string); ok {
-			p.write(" once " + o)
+			if fed {
+				p.write(" once")
+			} else {
+				p.write(" once " + o)
+			}
 		}
 		p.write(" ")
 		p.block(list(s["then"]), path+".then")
@@ -145,10 +156,13 @@ func (p *printer) step(s compose.Step, path string) {
 			p.block(e, path+".else")
 		}
 	case s["each"] != nil:
-		p.write("flow.each ")
-		at := p.b.Len()
-		p.write(Value(s["each"]))
-		p.mark(path+" each", at)
+		p.write("flow.each")
+		if p.pipes[path] != "each" {
+			p.write(" ")
+			at := p.b.Len()
+			p.write(Value(s["each"]))
+			p.mark(path+" each", at)
+		}
 		p.write(" as " + cmpOr(as, "item"))
 		if m, ok := s["max"]; ok {
 			p.write(" max " + Value(m))
