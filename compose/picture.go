@@ -14,25 +14,25 @@ import (
 // state a board; a series is a trace, a number a readout, one thing its fields; anything else
 // a tree (raw).
 type Picture struct {
-	Kind   string   // plot, bars, meters, board, table, trace, readout, fields, raw; "" for nothing
-	Views  []string // the kinds that fit it, the one picked first
-	Field  string   // the field drawn: rssi, percent, status
-	Unit   string   // its unit: dBm, %
-	Good   string   // a state's value that means all is well
-	Marks  []Mark   // a list's items
-	Series []float64
-	Number *float64
-	Fields [][2]string // one thing's fields, in order
-	Raw    string      // it all, as indented JSON
+	Kind   string      `json:"kind,omitempty"`  // plot, bars, meters, board, table, trace, readout, fields, raw; "" for nothing
+	Views  []string    `json:"views,omitempty"` // the kinds that fit it, the one picked first
+	Field  string      `json:"field,omitempty"` // the field drawn: rssi, percent, status
+	Unit   string      `json:"unit,omitempty"`  // its unit: dBm, %
+	Good   string      `json:"good,omitempty"`  // a state's value that means all is well
+	Marks  []Mark      `json:"marks,omitempty"` // a list's items
+	Series []float64   `json:"series,omitempty"`
+	Number *float64    `json:"number,omitempty"`
+	Fields [][2]string `json:"fields,omitempty"` // one thing's fields, in order
+	Raw    string      `json:"raw,omitempty"`    // it all, as indented JSON
 	whole  any
 }
 
 // Mark is one item of a list as the picture draws it.
 type Mark struct {
-	Label string
-	Value float64 // the drawn field, when it is a number
-	State string  // the drawn field, when it is a state
-	Item  map[string]any
+	Label string         `json:"label"`
+	Value float64        `json:"value,omitempty"` // the drawn field, when it is a number
+	State string         `json:"state,omitempty"` // the drawn field, when it is a state
+	Item  map[string]any `json:"item,omitempty"`
 }
 
 // PictureOf draws v: items names the field holding a list (a call's result), ent what the
