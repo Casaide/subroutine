@@ -45,6 +45,7 @@ func (d Draft) Tokens(cat *routine.Catalog, cursor string) []Tok {
 // TokensInside is Tokens with the routines in.Open opened in place.
 func (d Draft) TokensInside(cat *routine.Catalog, cursor string, in Inside) []Tok {
 	d.in = &in
+	d.pipes = d.Pipes(cat)
 	var out []Tok
 	if d.Every != "" {
 		out = append(out, Tok{Text: "time.", Kind: "cat", Step: "start", Hue: "time"}, Tok{Text: "every", Kind: "name", Step: "start", Hue: "time"},
@@ -108,7 +109,7 @@ func (d Draft) step(cat *routine.Catalog, s Step, path, cursor string) []Tok {
 	}
 	named := func(out []Tok) []Tok { // name = …: what the step's answer is called
 		as, _ := s["as"].(string)
-		if as == "" {
+		if as == "" || d.pipes[Next(path)] != "" { // piped on: the › says it
 			return out
 		}
 		return append([]Tok{{Text: as, Kind: "as", Step: path, Field: "as"}, word("=")}, out...)
@@ -120,6 +121,9 @@ func (d Draft) step(cat *routine.Catalog, s Step, path, cursor string) []Tok {
 		out := named(verb(id, c))
 		with, _ := s["with"].(map[string]any)
 		for _, p := range params(cat, id, with) {
+			if d.pipes[path] == "with."+p.Name {
+				continue // fed by the step before: the › says it
+			}
 			if v, ok := with[p.Name]; ok || !p.Optional {
 				out = append(out, arg(p.Name, v)...)
 			}

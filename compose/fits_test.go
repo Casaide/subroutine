@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/casaide/subroutine/host"
-	"github.com/casaide/subroutine/std"
 	"github.com/casaide/subroutine/routine"
+	"github.com/casaide/subroutine/std"
 )
 
 const disks = `name: "disks", version: "0.1.0"
