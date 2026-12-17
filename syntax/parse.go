@@ -284,7 +284,19 @@ func (p *parser) stmt(path string) bool {
 		p.put(path, compose.Step{"set": name.s, "to": v}, start)
 		return true
 	case "flow.if", "if":
-		c, ok := p.cond(t)
+		var c map[string]any
+		ok := true
+		if nt, has := p.peek(); has && (nt.s == "notEmpty" || nt.s == "empty") { // the step before's list
+			p.i++
+			v, fed := p.fedList(path)
+			if !fed {
+				p.fail(t, "flow.if %s tests the list the step before gives, and there is none", nt.s)
+				return false
+			}
+			c = map[string]any{"value": v, "op": nt.s}
+		} else {
+			c, ok = p.cond(t)
+		}
 		if !ok {
 			return false
 		}
@@ -300,6 +312,10 @@ func (p *parser) stmt(path string) bool {
 		}
 		if nt, ok := p.peek(); ok && nt.s == "once" {
 			p.i++
+			if n, ok := p.peek(); ok && (n.kind == "{" || n.s == "for") { // once for what it tests
+				s["once"] = c["value"]
+				goto onced
+			}
 			v, ok := p.value()
 			if !ok {
 				p.fail(nt, "once takes what it is once for: once $car.items")
@@ -307,6 +323,7 @@ func (p *parser) stmt(path string) bool {
 			}
 			s["once"] = v
 		}
+	onced:
 		p.put(path, s, start)
 		if !p.block(path+".then", t) {
 			return false
@@ -320,7 +337,13 @@ func (p *parser) stmt(path string) bool {
 		p.src.Spans[path] = diag.Range{Start: start, End: p.lastEnd()}
 		return true
 	case "flow.each", "each":
-		v, ok := p.value()
+		var v any
+		ok := true
+		if nt, has := p.peek(); has && nt.s == "as" { // fed the list of the step before
+			v, ok = p.fedList(path)
+		} else {
+			v, ok = p.value()
+		}
 		as, ok2 := p.next()
 		name, ok3 := p.next()
 		if !ok || !ok2 || !ok3 || as.s != "as" {
@@ -681,4 +704,31 @@ func givesValue(cat *routine.Catalog, verb string) bool {
 		}
 	}
 	return false
+}
+
+// fedList is the list the step before path gives, as the next key would read it, naming
+// that step if it has no name yet: $trouble.items.
+func (p *parser) fedList(path string) (string, bool) {
+	parts := strings.Split(path, ".")
+	n, _ := strconv.Atoi(parts[len(parts)-1])
+	if n == 0 {
+		return "", false
+	}
+	before := strings.Join(append(parts[:len(parts)-1:len(parts)-1], strconv.Itoa(n-1)), ".")
+	prev := p.d.Step(before)
+	call, _ := prev["call"].(string)
+	if call == "" {
+		return "", false
+	}
+	as, _ := prev["as"].(string)
+	if as == "" {
+		_, fn, _ := strings.Cut(call, ".")
+		as = fn + strconv.Itoa(n)
+		p.d, _ = p.d.Set(before, "as", as)
+	}
+	ref := "$" + as
+	if vb, ok := p.cat.Verb(call); ok && vb.Items != "" {
+		ref += "." + vb.Items
+	}
+	return ref, true
 }

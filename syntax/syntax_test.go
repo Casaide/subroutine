@@ -81,7 +81,7 @@ func TestPrint(t *testing.T) {
 			map[string]any{"call": "notice.tell", "with": map[string]any{"title": "The car is near"}},
 		}},
 	}}
-	want := `title "Car is near" › time.every 5m › bluetooth.scan › car = list.where field: name op: "=" value: Car › flow.if $car.items notEmpty once $car.items { notice.tell title: "The car is near" }`
+	want := `title "Car is near" › time.every 5m › bluetooth.scan › list.where field: name op: "=" value: Car › flow.if notEmpty once { notice.tell title: "The car is near" }`
 	if got := String(cat, d); got != want {
 		t.Errorf("got\n%s\nwant\n%s", got, want)
 	}
@@ -251,19 +251,39 @@ func TestForRoundTrip(t *testing.T) {
 		}},
 	}}
 	text := String(cat, d)
-	if !strings.Contains(text, "flow.if $scan.devices empty for 2 once $scan.devices {") {
+	if !strings.Contains(text, "radio.scan › flow.if empty for 2 once {") {
 		t.Errorf("printed: %s", text)
 	}
 	back, _, errs := Parse(cat, text)
 	if len(errs) > 0 {
 		t.Fatalf("%s: %v", text, errs)
 	}
-	d.Steps, back.Steps = normal(d.Steps), normal(back.Steps)
-	if !same(t, d, back) {
-		jb, _ := json.Marshal(back)
-		t.Errorf("doesn't read back:\n%s\n%s", text, jb)
+	// the scan is named again (scan1), and the rest is the same
+	if again := String(cat, back); again != text {
+		t.Errorf("doesn't read back:\n%s\n%s", text, again)
+	}
+	st, _ := back.Steps[1].(map[string]any)
+	if st["for"] != 2.0 || st["once"] != "$scan1.devices" || st["if"].(map[string]any)["value"] != "$scan1.devices" {
+		t.Errorf("read back as %v", st)
 	}
 	if _, _, errs := Parse(cat, "radio.scan > flow.if $scan1.devices empty for { }"); len(errs) == 0 {
 		t.Error("for with no number read")
+	}
+}
+
+// A flow.each over the list the step before gives reads without it, and back the same.
+func TestEachPipe(t *testing.T) {
+	cat := catalog(t)
+	text := `radio.scan › flow.each as device { notice.tell title: ${device.name} }`
+	d, _, errs := Parse(cat, text)
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	st, _ := d.Steps[1].(map[string]any)
+	if st["each"] != "$scan1.devices" {
+		t.Errorf("each: %v", st)
+	}
+	if again := String(cat, d); !strings.Contains(again, text) {
+		t.Errorf("printed back: %s", again)
 	}
 }

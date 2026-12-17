@@ -12,7 +12,8 @@ import (
 // this one can read it, in the param a key would fill by itself (a list's items, or the
 // answer for a map). Reading those, the name and that param say nothing a › doesn't, so
 // the line leaves them out (Parse puts them back). Each is the fed step's path and the
-// field it is fed in ("with.in"), or "-" on the place after a part whose name nothing reads.
+// field it is fed in ("with.in"); "each" or "if" for a flow step fed the list (flow.each
+// as drive, flow.if notEmpty once); or "-" on the place after a part whose name nothing reads.
 func (d Draft) Pipes(cat *routine.Catalog) map[string]string {
 	refs := map[string]int{}
 	countRefs(d.Steps, refs)
@@ -43,6 +44,8 @@ func (d Draft) Pipes(cat *routine.Catalog) map[string]string {
 			prev, _ := list[i-1].(map[string]any)
 			if f := fed(cat, prev, s, refs); f != "" {
 				out[path] = "with." + f
+			} else if f := fedFlow(cat, prev, s, refs); f != "" {
+				out[path] = f
 			}
 		}
 	}
@@ -77,6 +80,34 @@ func fed(cat *routine.Catalog, prev, s map[string]any, refs map[string]int) stri
 			}
 			mapDone = true
 		}
+	}
+	return ""
+}
+
+// fedFlow is what of a flow step prev feeds as a pipe: "each" for flow.each over prev's
+// list, "if" for flow.if testing whether prev's list is empty (and once on the same list).
+func fedFlow(cat *routine.Catalog, prev, s map[string]any, refs map[string]int) string {
+	as, _ := prev["as"].(string)
+	from, _ := prev["call"].(string)
+	if as == "" || from == "" {
+		return ""
+	}
+	items := "$" + as
+	if vb, _ := cat.Verb(from); vb.Items != "" {
+		items += "." + vb.Items
+	}
+	if each, _ := s["each"].(string); each != "" {
+		if each == items && refs[as] == 1 {
+			return "each"
+		}
+		return ""
+	}
+	c, _ := s["if"].(map[string]any)
+	if c == nil || c["value"] != items || c["op"] != "empty" && c["op"] != "notEmpty" {
+		return ""
+	}
+	if n := refs[as]; n == 1 && s["once"] == nil || n == 2 && s["once"] == items {
+		return "if"
 	}
 	return ""
 }
