@@ -274,7 +274,7 @@ func TestForRoundTrip(t *testing.T) {
 // A flow.each over the list the step before gives reads without it, and back the same.
 func TestEachPipe(t *testing.T) {
 	cat := catalog(t)
-	text := `radio.scan › flow.each as device { notice.tell title: "${device.name}" }`
+	text := `radio.scan › flow.each as device { notice.tell title: ${device.name} }`
 	d, _, errs := Parse(cat, text)
 	if len(errs) > 0 {
 		t.Fatal(errs)
