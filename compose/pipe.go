@@ -1,6 +1,7 @@
 package compose
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
 
@@ -11,7 +12,7 @@ import (
 // this one can read it, in the param a key would fill by itself (a list's items, or the
 // answer for a map). Reading those, the name and that param say nothing a › doesn't, so
 // the line leaves them out (Parse puts them back). Each is the fed step's path and the
-// field it is fed in ("with.in").
+// field it is fed in ("with.in"), or "-" on the place after a part whose name nothing reads.
 func (d Draft) Pipes(cat *routine.Catalog) map[string]string {
 	refs := map[string]int{}
 	countRefs(d.Steps, refs)
@@ -26,7 +27,17 @@ func (d Draft) Pipes(cat *routine.Catalog) map[string]string {
 					walk(l, path+"."+b)
 				}
 			}
-			if i == 0 || s == nil {
+			if s == nil {
+				continue
+			}
+			// a part of Subroutine's own (list.count) is named only so a step can read it;
+			// nothing does, so the name says nothing either: "-" on the place after it
+			if as, _ := s["as"].(string); as != "" && refs[as] == 0 {
+				if vb, ok := cat.Verb(fmt.Sprint(s["call"])); ok && vb.Result == "" && vb.Tier == "read" {
+					out[Next(path)] = "-"
+				}
+			}
+			if i == 0 {
 				continue
 			}
 			prev, _ := list[i-1].(map[string]any)

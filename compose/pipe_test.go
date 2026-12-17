@@ -30,3 +30,22 @@ func TestPipes(t *testing.T) {
 		t.Errorf("line: %s", got)
 	}
 }
+
+// A part named only so a step could read it, which none does, shows no name.
+func TestPipesUnreadName(t *testing.T) {
+	cat := catalog(t)
+	d := Draft{Steps: []any{
+		map[string]any{"call": "volume.list", "as": "volumes"},
+		map[string]any{"call": "list.first", "with": map[string]any{"in": "$volumes.volumes"}, "as": "first"},
+		map[string]any{"call": "list.count", "with": map[string]any{"in": "$first.items"}, "as": "count"},
+	}}
+	var line []string
+	for _, tk := range d.Tokens(cat, "3") {
+		if tk.Kind != "gap" {
+			line = append(line, tk.Text)
+		}
+	}
+	if got := strings.Join(line, " "); strings.Contains(got, "=") || strings.Contains(got, "$") {
+		t.Errorf("line: %s", got)
+	}
+}
