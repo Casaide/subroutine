@@ -187,6 +187,18 @@ func TestParseNameEqualsValue(t *testing.T) {
 	}
 }
 
+// A read nothing reads carries no name: `bluetooth.scan`, not `devices = bluetooth.scan`.
+func TestUnreadReadHasNoName(t *testing.T) {
+	cat := catalog(t)
+	d, _, errs := Parse(cat, "scan = radio.scan")
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	if got := String(cat, d); got != "radio.scan" {
+		t.Errorf("got %q", got)
+	}
+}
+
 // A name-shaped param given something else says what it takes, never an empty range.
 func TestCheckSaysNameShape(t *testing.T) {
 	e := catalog(t).ExplainParam("list.sort", "field", "field=rssi")
