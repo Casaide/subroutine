@@ -31,10 +31,10 @@ func (d Draft) Pipes(cat *routine.Catalog) map[string]string {
 			if s == nil {
 				continue
 			}
-			// a part of Subroutine's own (list.count) is named only so a step can read it;
+			// a read (list.count, bluetooth.scan) is named only so a step can read it;
 			// nothing does, so the name says nothing either: "-" on the place after it
 			if as, _ := s["as"].(string); as != "" && refs[as] == 0 {
-				if vb, ok := cat.Verb(fmt.Sprint(s["call"])); ok && vb.Result == "" && vb.Tier == "read" {
+				if vb, ok := cat.Verb(fmt.Sprint(s["call"])); ok && vb.Tier == "read" {
 					out[Next(path)] = "-"
 				}
 			}
