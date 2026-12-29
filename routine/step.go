@@ -3,6 +3,8 @@ package routine
 import (
 	"fmt"
 	"slices"
+	"strconv"
+	"time"
 
 	"cuelang.org/go/cue"
 )
@@ -22,9 +24,10 @@ type step struct {
 	set string // a #Set
 	to  any
 
-	cond      *cond  // an #If
-	once      string // its key: then only when it turns true for this key
-	runs      int    // for: then only once it has held this many runs in a row; 0 for any
+	cond      *cond         // an #If
+	once      string        // its key: then only when it turns true for this key
+	runs      int           // for: then only once it has held this many runs in a row; 0 for any
+	held      time.Duration // for: then only once it has held this long, on every run since; 0 for any
 	hasFor    bool
 	then, els []step
 
@@ -76,6 +79,8 @@ func parseSteps(raw []map[string]any, path string) ([]step, error) {
 		s.once, _ = m["once"].(string)
 		if n, ok := number(m["for"]); ok {
 			s.runs = int(n)
+		} else if t, ok := m["for"].(string); ok {
+			s.held = forTime(t)
 		}
 		_, s.hasFor = m["for"]
 		s.max = 100
@@ -157,8 +162,8 @@ func (r *Routine) check(steps []step, scope map[string]bool) error {
 			return fmt.Errorf("%s: once is only for an if", s.path)
 		case s.hasFor && s.cond == nil:
 			return fmt.Errorf("%s: for is only for an if", s.path)
-		case s.hasFor && (s.runs < 2 || s.runs > 100):
-			return fmt.Errorf("%s: for takes how many runs in a row, 2 to 100", s.path)
+		case s.hasFor && s.held == 0 && (s.runs < 2 || s.runs > 100):
+			return fmt.Errorf("%s: for takes how many runs in a row, 2 to 100, or how long: for 3, for 2s", s.path)
 		case s.until != nil && !s.isRep:
 			return fmt.Errorf("%s: until is only for a repeat", s.path)
 		case s.isRep && s.until == nil:
@@ -321,4 +326,17 @@ func (r *Routine) checkArgs(path, verb string, params cue.Value, with map[string
 		}
 	}
 	return nil
+}
+
+// forTime is how long "2s", "5m" or "1h" is; 0 if it isn't one.
+func forTime(t string) time.Duration {
+	if len(t) < 2 {
+		return 0
+	}
+	n, err := strconv.Atoi(t[:len(t)-1])
+	if err != nil || n < 1 {
+		return 0
+	}
+	unit := map[byte]time.Duration{'s': time.Second, 'm': time.Minute, 'h': time.Hour}[t[len(t)-1]]
+	return time.Duration(n) * unit
 }

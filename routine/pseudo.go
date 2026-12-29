@@ -11,6 +11,13 @@ import (
 // the stored form, one part per step, so nothing in it is lost or added.
 func (r *Routine) Pseudo() string {
 	var parts []string
+	if r.When != "" {
+		w := "when " + r.When
+		if r.WhenAs != "event" {
+			w += " as " + r.WhenAs
+		}
+		parts = append(parts, w)
+	}
 	if r.every != "" {
 		parts = append(parts, "time.every "+r.every)
 	}

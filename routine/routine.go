@@ -9,6 +9,7 @@ import (
 	"context"
 	_ "embed"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"maps"
 	"regexp"
@@ -23,6 +24,8 @@ import (
 	cueerrors "cuelang.org/go/cue/errors"
 	"cuelang.org/go/cue/format"
 	"cuelang.org/go/cue/parser"
+
+	"github.com/casaide/subroutine/diag"
 )
 
 //go:embed schema.cue
@@ -58,6 +61,32 @@ type Catalog struct {
 	entities map[string]cue.Value // entity name -> its #Entity value
 	keeps    []Keep
 	brought  map[string][]byte // "<adapter>/<name>.cue" -> the routine's source
+	events   map[string]Event  // event id -> what it is
+}
+
+// Event is something an adapter can say has happened, which starts routines with when.
+type Event struct {
+	ID      string `json:"-"`
+	Adapter string `json:"-"`
+	Title   string `json:"title"`
+	Summary string `json:"summary,omitempty"`
+	Read    string `json:"read,omitempty"` // the verb that gives its reading now, for a try
+}
+
+// Event is the event of that id.
+func (c *Catalog) Event(id string) (Event, bool) {
+	e, ok := c.events[id]
+	return e, ok
+}
+
+// Events are every event the catalog knows, by id.
+func (c *Catalog) Events() []Event {
+	out := make([]Event, 0, len(c.events))
+	for _, e := range c.events {
+		out = append(out, e)
+	}
+	slices.SortFunc(out, func(a, b Event) int { return strings.Compare(a.ID, b.ID) })
+	return out
 }
 
 // NewCatalog builds a catalog from adapter manifests, each CUE (or JSON, which is CUE)
@@ -202,6 +231,26 @@ func (c *Catalog) addManifest(v cue.Value, applyPicks bool) error {
 			c.entities[e] = ents.Value()
 		}
 	}
+	if evs, err := v.LookupPath(cue.ParsePath("events")).Fields(); err == nil {
+		for evs.Next() {
+			id := evs.Selector().Unquoted()
+			if !strings.Contains(id, ".") {
+				id = name + "." + id
+			}
+			if _, dup := c.events[id]; dup {
+				return fmt.Errorf("manifest %s: event %s is declared twice", name, id)
+			}
+			e := Event{ID: id, Adapter: name}
+			if err := evs.Value().Decode(&e); err != nil {
+				return fmt.Errorf("manifest %s event %s: %s", name, id, details(err))
+			}
+			e.ID, e.Adapter = id, name
+			if c.events == nil {
+				c.events = map[string]Event{}
+			}
+			c.events[id] = e
+		}
+	}
 	it, err := v.LookupPath(cue.ParsePath("verbs")).Fields()
 	if err != nil {
 		return err
@@ -280,6 +329,8 @@ type Routine struct {
 	ids    string        // a filter's ref to the ids it keeps
 	Every  time.Duration // start: how often it runs by itself, or 0
 	every  string        // as written: "15m"
+	When   string        // start: the event it runs on each time it fires, or ""
+	WhenAs string        // what the event's reading is called in its steps: "event" by default
 
 	cat    *Catalog
 	file   *ast.File
@@ -321,6 +372,12 @@ func (c *Catalog) build(f *ast.File, lib *Set) (*Routine, error) {
 	if e, err := v.LookupPath(cue.ParsePath("start.every")).String(); err == nil {
 		r.Every, r.every = every(e), e
 	}
+	if e, err := v.LookupPath(cue.ParsePath("start.when")).String(); err == nil {
+		r.When, r.WhenAs = e, "event"
+		if a, err := v.LookupPath(cue.ParsePath("start.as")).String(); err == nil {
+			r.WhenAs = a
+		}
+	}
 	if err := r.checkParams(); err != nil {
 		return nil, err
 	}
@@ -341,6 +398,9 @@ func (c *Catalog) build(f *ast.File, lib *Set) (*Routine, error) {
 		}
 	}
 	if err := r.checkOn(); err != nil {
+		return nil, fmt.Errorf("routine %s: %w", r.Name, err)
+	}
+	if err := r.checkWhen(); err != nil {
 		return nil, fmt.Errorf("routine %s: %w", r.Name, err)
 	}
 	var raw []map[string]any
@@ -381,6 +441,9 @@ func (c *Catalog) build(f *ast.File, lib *Set) (*Routine, error) {
 	if r.Item != "" && r.Place != "collection" { // a collection reads itself without an item
 		scope[r.Item] = true
 	}
+	if r.When != "" {
+		scope[r.WhenAs] = true
+	}
 	if err := r.check(r.steps, scope); err != nil {
 		return nil, fmt.Errorf("routine %s: %w", r.Name, err)
 	}
@@ -408,6 +471,33 @@ func (c *Catalog) build(f *ast.File, lib *Set) (*Routine, error) {
 	}
 	return r, nil
 }
+
+// checkWhen refuses an event no adapter here says, and a name for its reading that a
+// param or the item already has.
+func (r *Routine) checkWhen() error {
+	if r.When == "" {
+		return nil
+	}
+	if _, ok := r.cat.events[r.When]; !ok {
+		ids := make([]string, 0, len(r.cat.events))
+		for id := range r.cat.events {
+			ids = append(ids, id)
+		}
+		msg := fmt.Sprintf("when %s: no adapter here says that event", r.When)
+		if near := diag.Near(r.When, ids); len(near) > 0 {
+			msg += fmt.Sprintf("; did you mean %s?", near[0])
+		}
+		return errors.New(msg)
+	}
+	if r.WhenAs == r.Item || slices.Contains(r.ParamNames(), r.WhenAs) {
+		return fmt.Errorf("when %s as %s: %s is already a param or the item; name the reading something else", r.When, r.WhenAs, r.WhenAs)
+	}
+	return nil
+}
+
+// WhenRead is the verb that gives the reading of the event the routine starts on, for
+// trying it without the event; "" if it has none.
+func (r *Routine) WhenRead() string { return r.cat.events[r.When].Read }
 
 // checkOn refuses an item routine without both on and item, a filter without on and ids,
 // and an entity no adapter returns.

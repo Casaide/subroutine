@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"sync/atomic"
+	"time"
 
 	"cuelang.org/go/cue"
 
@@ -120,7 +121,7 @@ func (r *Routine) Ids(ctx context.Context, args map[string]any, caller Caller) (
 
 // run runs the steps and gives what they left named.
 func (r *Routine) run(ctx context.Context, args map[string]any, caller Caller) (map[string]any, error) {
-	rec := &recording{rec: trace.RecorderFrom(ctx), routine: r.Name, items: map[string]any{}, seen: map[string]bool{}, streaks: map[string]int{}}
+	rec := &recording{rec: trace.RecorderFrom(ctx), routine: r.Name, items: map[string]any{}, seen: map[string]bool{}, streaks: map[string]int{}, since: map[string]time.Time{}}
 	rec.emit("routine.started", map[string]any{"args": args})
 	if ctx.Value(budgetKey{}) == nil {
 		ctx = WithBudget(ctx, DefaultBudget)
@@ -141,7 +142,7 @@ func (r *Routine) run(ctx context.Context, args map[string]any, caller Caller) (
 		return nil, err
 	}
 	if mem := memoryOf(ctx); mem != nil {
-		mem.settle(r.Name, rec.seen, rec.streaks)
+		mem.settle(r.Name, rec.seen, rec.streaks, rec.since, rec.due)
 	}
 	rec.emit("routine.finished", nil)
 	return env, nil
@@ -158,9 +159,11 @@ func (r *Routine) Program(args map[string]any) sim.Program {
 type recording struct {
 	rec     *trace.Recorder
 	routine string
-	items   map[string]any  // each item names in scope -> the current item
-	seen    map[string]bool // once keys found holding on this run
-	streaks map[string]int  // for: how many runs in a row each if has held, this one included
+	items   map[string]any       // each item names in scope -> the current item
+	seen    map[string]bool      // once keys found holding on this run
+	streaks map[string]int       // for: how many runs in a row each if has held, this one included
+	since   map[string]time.Time // for a time: when each if that holds began to
+	due     time.Time            // the soonest a waiting for has held long enough, or zero
 }
 
 func (c *recording) emit(typ string, data map[string]any, cause ...trace.Ref) trace.Ref {
@@ -180,11 +183,18 @@ func (c *recording) on() bool { return c.rec != nil }
 func (r *Routine) bind(args map[string]any) (map[string]any, error) {
 	names := r.ParamNames()
 	for k := range args {
-		if !slices.Contains(names, k) && k != r.Item {
+		if !slices.Contains(names, k) && k != r.Item && (r.When == "" || k != r.WhenAs) {
 			return nil, fmt.Errorf("routine %s has no param %s", r.Name, k)
 		}
 	}
 	env := map[string]any{}
+	if r.When != "" {
+		ev, ok := args[r.WhenAs]
+		if !ok {
+			return nil, fmt.Errorf("routine %s runs when %s: give it the %s, the event's reading", r.Name, r.When, r.WhenAs)
+		}
+		env[r.WhenAs] = normalize(ev)
+	}
 	if r.Item != "" && r.Place != "collection" {
 		it, ok := args[r.Item].(map[string]any)
 		if !ok {
@@ -339,6 +349,27 @@ func (r *Routine) exec(ctx context.Context, steps []step, env map[string]any, ca
 				rec.streaks[key] = n
 				if n < s.runs {
 					ok = false // not yet held long enough
+				}
+			}
+			if mem := memoryOf(ctx); ok && s.held > 0 && mem != nil {
+				key := fmt.Sprintf("%s/%s", r.Name, s.path)
+				if s.once != "" {
+					if key, err = r.onceKey(s, env); err != nil {
+						return fmt.Errorf("%s: for: %w", s.path, err)
+					}
+				}
+				now := clockOf(ctx)
+				began, was := mem.began(key)
+				if !was {
+					began = now
+				}
+				rec.since[key] = began
+				if ready := began.Add(s.held); now.Before(ready) {
+					ok = false // holding, not yet for long enough: run again by then
+					if rec.due.IsZero() || ready.Before(rec.due) {
+						rec.due = ready
+					}
+					rec.emit("branch.waiting", map[string]any{"path": s.path, "until": ready.Format(time.RFC3339Nano)})
 				}
 			}
 			if mem := memoryOf(ctx); s.once != "" && mem != nil {

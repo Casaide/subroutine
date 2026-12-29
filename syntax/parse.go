@@ -205,6 +205,27 @@ func (p *parser) header(t tok) bool {
 		}
 		p.d.Every = v.s
 		return true
+	case "when":
+		if len(p.d.Steps) > 0 {
+			return false
+		}
+		p.i++
+		ev, ok := p.next()
+		if !ok || ev.kind != "word" {
+			p.fail(t, "when takes the event it runs on: when sensors.light as reading")
+			return true
+		}
+		p.d.When, p.d.As = ev.s, ""
+		if a, ok := p.peek(); ok && a.s == "as" {
+			p.i++
+			n, ok := p.next()
+			if !ok || n.kind != "word" {
+				p.fail(a, "as takes what the event's reading is called: when sensors.light as reading")
+				return true
+			}
+			p.d.As = n.s
+		}
+		return true
 	case "takes":
 		if len(p.d.Steps) > 0 {
 			return false
@@ -303,12 +324,15 @@ func (p *parser) stmt(path string) bool {
 		s := compose.Step{"if": c, "then": []any{}}
 		if nt, ok := p.peek(); ok && nt.s == "for" {
 			p.i++
-			v, ok := p.value()
-			if n, isNum := v.(float64); !ok || !isNum || n != float64(int(n)) {
-				p.fail(nt, "for takes how many runs in a row: for 2")
+			if w, ok := p.peek(); ok && w.kind == "word" && forTime.MatchString(w.s) {
+				p.i++
+				s["for"] = w.s
+			} else if v, ok := p.value(); ok && isWhole(v) {
+				s["for"] = v
+			} else {
+				p.fail(nt, "for takes how many runs in a row or how long: for 2, for 2s")
 				return false
 			}
-			s["for"] = v
 		}
 		if nt, ok := p.peek(); ok && nt.s == "once" {
 			p.i++
@@ -732,3 +756,8 @@ func (p *parser) fedList(path string) (string, bool) {
 	}
 	return ref, true
 }
+
+// forTime is how a for's time is written: 2s, 5m, 1h.
+var forTime = regexp.MustCompile(`^[1-9][0-9]*[smh]$`)
+
+func isWhole(v any) bool { n, ok := v.(float64); return ok && n == float64(int(n)) }

@@ -37,6 +37,13 @@ func Print(cat *routine.Catalog, d compose.Draft) diag.Source {
 	if d.Every != "" {
 		head = append(head, "time.every "+d.Every)
 	}
+	if d.When != "" {
+		w := "when " + d.When
+		if d.As != "" && d.As != "event" {
+			w += " as " + d.As
+		}
+		head = append(head, w)
+	}
 	if d.On != "" {
 		head = append(head, "on "+d.On+" as "+cmpOr(d.Item, "item"))
 	}
@@ -139,7 +146,9 @@ func (p *printer) step(s compose.Step, path string) {
 		} else {
 			p.cond(s["if"], path, "if")
 		}
-		if n, ok := s["for"]; ok {
+		if t, ok := s["for"].(string); ok {
+			p.write(" for " + t)
+		} else if n, ok := s["for"]; ok {
 			p.write(" for " + Value(n))
 		}
 		if o, ok := s["once"].(string); ok {
