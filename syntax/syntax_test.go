@@ -306,22 +306,22 @@ func TestEachPipe(t *testing.T) {
 // both read back the same, and as the routine file says them.
 func TestWhenForTimeRoundTrip(t *testing.T) {
 	cat := catalog(t)
-	text := `title "Torch when dark" › when radios.light as reading › flow.if $reading.lux < 5 for 2s once $reading.id { phone.vibrate ms: 200 }`
+	text := `title "Torch by light" › takes dark, bright › when radios.light as light › flow.if $light.lux < $dark for 2s once { phone.vibrate ms: 200 } › flow.if $light.lux > $bright for 2s once { phone.vibrate ms: 50 }`
 	d, _, errs := Parse(cat, text)
 	if len(errs) > 0 {
 		t.Fatalf("%v", errs)
 	}
-	if d.When != "radios.light" || d.As != "reading" {
+	if d.When != "radios.light" || d.As != "light" {
 		t.Errorf("when = %q as %q", d.When, d.As)
 	}
-	if st, _ := d.Steps[0].(map[string]any); st["for"] != "2s" {
-		t.Errorf("for = %#v", st["for"])
+	if st, _ := d.Steps[0].(map[string]any); st["for"] != "2s" || st["once"] != true {
+		t.Errorf("for = %#v, once = %#v", st["for"], st["once"])
 	}
 	if again := String(cat, d); again != text {
 		t.Errorf("doesn't read back:\n%s\n%s", text, again)
 	}
 	src := string(d.Source())
-	for _, want := range []string{`when: "radios.light"`, `as: "reading"`, `for: "2s"`} {
+	for _, want := range []string{`when: {`, `event: "radios.light"`, `as: "light"`, `for: "2s"`, `once: true`} {
 		if !strings.Contains(src, want) {
 			t.Errorf("source lacks %s:\n%s", want, src)
 		}
@@ -329,7 +329,9 @@ func TestWhenForTimeRoundTrip(t *testing.T) {
 	if _, err := cat.Load(d.Source()); err != nil {
 		t.Errorf("source doesn't load: %v\n%s", err, src)
 	}
-	if back, err := compose.FromSource(d.Source()); err != nil || String(cat, back) != text {
+	back, err := compose.FromSource(d.Source())
+	back.Params = d.Params // they come back sorted
+	if err != nil || String(cat, back) != text {
 		t.Errorf("from the file: %v\n%s", err, String(cat, back))
 	}
 	// as left out is "event", and isn't printed

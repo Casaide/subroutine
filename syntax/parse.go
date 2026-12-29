@@ -336,8 +336,11 @@ func (p *parser) stmt(path string) bool {
 		}
 		if nt, ok := p.peek(); ok && nt.s == "once" {
 			p.i++
-			if n, ok := p.peek(); ok && (n.kind == "{" || n.s == "for") { // once for what it tests
-				s["once"] = c["value"]
+			if n, ok := p.peek(); ok && (n.kind == "{" || n.s == "for") {
+				s["once"] = true // once for this if
+				if op := c["op"]; op == "empty" || op == "notEmpty" {
+					s["once"] = c["value"] // once for the list it tests
+				}
 				goto onced
 			}
 			v, ok := p.value()

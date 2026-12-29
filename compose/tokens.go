@@ -154,7 +154,7 @@ func (d Draft) step(cat *routine.Catalog, s Step, path, cursor string) []Tok {
 		}
 		if s["once"] != nil {
 			out = append(out, word("once"))
-			if d.pipes[path] != "if" {
+			if d.pipes[path] != "if" && s["once"] != true {
 				out = append(out, val("once", s["once"]))
 			}
 		}

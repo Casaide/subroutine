@@ -372,9 +372,12 @@ func (c *Catalog) build(f *ast.File, lib *Set) (*Routine, error) {
 	if e, err := v.LookupPath(cue.ParsePath("start.every")).String(); err == nil {
 		r.Every, r.every = every(e), e
 	}
-	if e, err := v.LookupPath(cue.ParsePath("start.when")).String(); err == nil {
+	if v.LookupPath(cue.ParsePath("start.every")).Exists() && v.LookupPath(cue.ParsePath("start.when")).Exists() {
+		return nil, fmt.Errorf("routine %s: when and time.every can't both start it", r.Name)
+	}
+	if e, err := v.LookupPath(cue.ParsePath("start.when.event")).String(); err == nil {
 		r.When, r.WhenAs = e, "event"
-		if a, err := v.LookupPath(cue.ParsePath("start.as")).String(); err == nil {
+		if a, err := v.LookupPath(cue.ParsePath("start.when.as")).String(); err == nil {
 			r.WhenAs = a
 		}
 	}
@@ -483,9 +486,9 @@ func (r *Routine) checkWhen() error {
 		for id := range r.cat.events {
 			ids = append(ids, id)
 		}
-		msg := fmt.Sprintf("when %s: no adapter here says that event", r.When)
+		msg := fmt.Sprintf("%s isn't an event", r.When)
 		if near := diag.Near(r.When, ids); len(near) > 0 {
-			msg += fmt.Sprintf("; did you mean %s?", near[0])
+			msg += ": help: " + near[0]
 		}
 		return errors.New(msg)
 	}

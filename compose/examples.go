@@ -60,8 +60,9 @@ func FromSource(src []byte) (Draft, error) {
 	}
 	d := Draft{Title: f.Title, Steps: f.Steps, On: f.On, Item: f.Item}
 	d.Every, _ = f.Start["every"].(string)
-	d.When, _ = f.Start["when"].(string)
-	d.As, _ = f.Start["as"].(string)
+	when, _ := f.Start["when"].(map[string]any)
+	d.When, _ = when["event"].(string)
+	d.As, _ = when["as"].(string)
 	if it, err := v.LookupPath(cue.ParsePath("params")).Fields(cue.Optional(true)); err == nil {
 		for it.Next() {
 			d.Params = append(d.Params, it.Selector().Unquoted())

@@ -78,11 +78,11 @@ func (d Draft) Source() []byte {
 		m["start"] = map[string]any{"every": d.Every}
 	}
 	if d.When != "" {
-		start := map[string]any{"when": d.When}
+		when := map[string]any{"event": d.When}
 		if d.As != "" && d.As != "event" {
-			start["as"] = d.As
+			when["as"] = d.As
 		}
-		m["start"] = start
+		m["start"] = map[string]any{"when": when}
 	}
 	if d.On != "" {
 		m["on"], m["item"] = d.On, cmpOr(d.Item, "item")

@@ -49,7 +49,9 @@ func (r *Routine) part(s step) string {
 		return "flow.give " + say(s.give)
 	case s.cond != nil:
 		p := "flow.if " + sayCond(s.cond)
-		if s.once != "" {
+		if s.onceIf {
+			p += " once"
+		} else if s.once != "" {
 			p += " once " + s.once
 		}
 		p += " " + r.block(s.then)

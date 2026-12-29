@@ -148,6 +148,9 @@ func memoryOf(ctx context.Context) *Memory {
 
 // onceKey names one once branch for one key value within a routine.
 func (r *Routine) onceKey(s step, env map[string]any) (string, error) {
+	if s.once == "" {
+		return fmt.Sprintf("%s/%s/once", r.Name, s.path), nil
+	}
 	v, err := resolve(s.once, env)
 	if err != nil {
 		return "", err

@@ -26,6 +26,7 @@ type step struct {
 
 	cond      *cond         // an #If
 	once      string        // its key: then only when it turns true for this key
+	onceIf    bool          // once: true, once for this if whatever it tests
 	runs      int           // for: then only once it has held this many runs in a row; 0 for any
 	held      time.Duration // for: then only once it has held this long, on every run since; 0 for any
 	hasFor    bool
@@ -77,6 +78,7 @@ func parseSteps(raw []map[string]any, path string) ([]step, error) {
 		s.to = m["to"]
 		s.each, _ = m["each"].(string)
 		s.once, _ = m["once"].(string)
+		s.onceIf = m["once"] == true
 		if n, ok := number(m["for"]); ok {
 			s.runs = int(n)
 		} else if t, ok := m["for"].(string); ok {
@@ -158,12 +160,12 @@ func (r *Routine) check(steps []step, scope map[string]bool) error {
 			return nil
 		}
 		switch {
-		case s.once != "" && s.cond == nil:
+		case s.onced() && s.cond == nil:
 			return fmt.Errorf("%s: once is only for an if", s.path)
 		case s.hasFor && s.cond == nil:
 			return fmt.Errorf("%s: for is only for an if", s.path)
 		case s.hasFor && s.held == 0 && (s.runs < 2 || s.runs > 100):
-			return fmt.Errorf("%s: for takes how many runs in a row, 2 to 100, or how long: for 3, for 2s", s.path)
+			return fmt.Errorf("%s: for takes runs or a time: for 3, for 2s", s.path)
 		case s.until != nil && !s.isRep:
 			return fmt.Errorf("%s: until is only for a repeat", s.path)
 		case s.isRep && s.until == nil:
@@ -340,3 +342,6 @@ func forTime(t string) time.Duration {
 	unit := map[byte]time.Duration{'s': time.Second, 'm': time.Minute, 'h': time.Hour}[t[len(t)-1]]
 	return time.Duration(n) * unit
 }
+
+// onced is whether an if takes then only when it turns true.
+func (s step) onced() bool { return s.once != "" || s.onceIf }

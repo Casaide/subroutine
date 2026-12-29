@@ -251,12 +251,14 @@ package helm
 	// ids, for a filter: the ids of the items it keeps, read once its steps have run.
 	ids?: #Ref
 	// start makes the routine run by itself: every so often ("15m", "2h", "1d"), or when an
-	// event fires (when: "sensors.light"), with the event's reading named by as ("event" when
-	// not given). One or the other, not both.
-	start?: matchN(1, [{every!: _}, {when!: _}]) & {
+	// event fires (when: {event: "sensors.light", as: "light"}), with the event's reading
+	// named by as ("event" when not given). One or the other, not both (the loader says so).
+	start?: {
 		every?: =~"^[1-9][0-9]*[mhd]$"
-		when?:  #VerbID
-		as?:    #Name
+		when?: {
+			event!: #VerbID
+			as?:    #Name
+		}
 	}
 	params: {...}
 	steps:  [...#Step]
@@ -286,9 +288,11 @@ package helm
 
 	// if runs then when the condition holds, else otherwise.
 	// once, on an if, takes then only when the condition turns true for that key (e.g.
-	// "$vol.label"), not again until it has cleared, so a started routine tells once.
+	// "$vol.label"), not again until it has cleared, so a started routine tells once;
+	// once: true is once for this if, whatever it tests (a light level that changes on every
+	// reading still turns true only once).
 	if?:   #Cond
-	once?: #Ref
+	once?: #Ref | true
 	// for, on an if, takes then only once the condition has held on this many runs in a row
 	// ("down for 2 checks"), or for this long ("2s", "5m": held on every run since it first
 	// did, and that long ago): a run where it doesn't hold counts from nothing again.

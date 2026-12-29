@@ -340,7 +340,7 @@ func (r *Routine) exec(ctx context.Context, steps []step, env map[string]any, ca
 			}
 			if mem := memoryOf(ctx); ok && s.runs > 0 && mem != nil {
 				key := fmt.Sprintf("%s/%s", r.Name, s.path)
-				if s.once != "" {
+				if s.onced() {
 					if key, err = r.onceKey(s, env); err != nil {
 						return fmt.Errorf("%s: for: %w", s.path, err)
 					}
@@ -353,7 +353,7 @@ func (r *Routine) exec(ctx context.Context, steps []step, env map[string]any, ca
 			}
 			if mem := memoryOf(ctx); ok && s.held > 0 && mem != nil {
 				key := fmt.Sprintf("%s/%s", r.Name, s.path)
-				if s.once != "" {
+				if s.onced() {
 					if key, err = r.onceKey(s, env); err != nil {
 						return fmt.Errorf("%s: for: %w", s.path, err)
 					}
@@ -372,7 +372,7 @@ func (r *Routine) exec(ctx context.Context, steps []step, env map[string]any, ca
 					rec.emit("branch.waiting", map[string]any{"path": s.path, "until": ready.Format(time.RFC3339Nano)})
 				}
 			}
-			if mem := memoryOf(ctx); s.once != "" && mem != nil {
+			if mem := memoryOf(ctx); s.onced() && mem != nil {
 				key, err := r.onceKey(s, env)
 				if err != nil {
 					return fmt.Errorf("%s: once: %w", s.path, err)

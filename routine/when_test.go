@@ -21,11 +21,15 @@ func whenCatalog(t *testing.T) *Catalog {
 	return c
 }
 
-const darkSrc = `name: "dark", title: "Torch when dark"
-start: {when: "sensors.light", as: "reading"}
+// The torch rule as approved: two ifs with a gap between their levels, each once.
+const darkSrc = `name: "dark", title: "Torch by light"
+start: when: {event: "sensors.light", as: "light"}
 steps: [
-	{if: {value: "$reading.lux", op: "<", than: 5}, for: "2s", once: "$reading.id", then: [
-		{call: "task.create", with: {title: "dark", list: "House"}},
+	{if: {value: "$light.lux", op: "<", than: 5}, for: "2s", once: true, then: [
+		{call: "task.create", with: {title: "on", list: "House"}},
+	]},
+	{if: {value: "$light.lux", op: ">", than: 40}, for: "2s", once: true, then: [
+		{call: "task.create", with: {title: "off", list: "House"}},
 	]},
 ]`
 
@@ -40,17 +44,17 @@ func TestWhenLoads(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if r.When != "sensors.light" || r.WhenAs != "reading" || r.WhenRead() != "sensors.light" {
+	if r.When != "sensors.light" || r.WhenAs != "light" || r.WhenRead() != "sensors.light" {
 		t.Errorf("when = %q as %q read %q", r.When, r.WhenAs, r.WhenRead())
 	}
-	plain, err := cat.Load([]byte(`name: "x", title: "X", start: when: "sensors.light", steps: [{call: "task.create", with: {title: "${event.lux}", list: "House"}}]`))
+	plain, err := cat.Load([]byte(`name: "x", title: "X", start: when: event: "sensors.light", steps: [{call: "task.create", with: {title: "${event.lux}", list: "House"}}]`))
 	if err != nil || plain.WhenAs != "event" {
 		t.Errorf("as defaults to event: %v %v", plain, err)
 	}
 	for bad, says := range map[string]string{
-		`name: "x", title: "X", start: when: "sensors.lite", steps: [{call: "volume.list"}]`:                                                  "did you mean sensors.light",
-		`name: "x", title: "X", start: {when: "sensors.light", every: "5m"}, steps: [{call: "volume.list"}]`:                                  "",
-		`name: "x", title: "X", start: when: "sensors.light", steps: [{call: "task.create", with: {title: "${reading.lux}", list: "House"}}]`: "reading",
+		`name: "x", title: "X", start: when: event: "sensors.lite", steps: [{call: "volume.list"}]`:                                                  "sensors.lite isn't an event: help: sensors.light",
+		`name: "x", title: "X", start: {when: event: "sensors.light", every: "5m"}, steps: [{call: "volume.list"}]`:                                  "when and time.every can't both start it",
+		`name: "x", title: "X", start: when: event: "sensors.light", steps: [{call: "task.create", with: {title: "${light.lux}", list: "House"}}]`: "light",
 	} {
 		_, err := cat.Load([]byte(bad))
 		if err == nil || !strings.Contains(err.Error(), says) {
@@ -73,32 +77,36 @@ func TestForTime(t *testing.T) {
 	mem := NewMemory()
 	now := time.Date(2026, 12, 29, 20, 0, 0, 0, time.UTC)
 	ctx := WithClock(WithMemory(context.Background(), mem), func() time.Time { return now })
-	run := func(at time.Duration, lux float64) int {
+	run := func(at time.Duration, lux float64) string {
 		now = time.Date(2026, 12, 29, 20, 0, 0, 0, time.UTC).Add(at)
 		f := &fake{}
-		if err := r.Run(ctx, map[string]any{"reading": map[string]any{"id": "light", "lux": lux}}, f); err != nil {
+		if err := r.Run(ctx, map[string]any{"light": map[string]any{"lux": lux}}, f); err != nil {
 			t.Fatal(err)
 		}
-		return len(f.calls)
+		return strings.Join(f.calls, "; ")
 	}
+	on, off := "task.create map[list:House title:on]", "task.create map[list:House title:off]"
+	// the level changes on every reading, as a light sensor's does: once still means once
 	for _, c := range []struct {
 		at   time.Duration
 		lux  float64
-		told int
+		told string
 		due  time.Duration // when memory says to run again; 0 for not waiting
 	}{
-		{0, 0.2, 0, 2 * time.Second},
-		{time.Second, 0.2, 0, 2 * time.Second},
-		{2 * time.Second, 0.2, 1, 0},               // held 2s: turns on, once
-		{3 * time.Second, 0.2, 0, 0},               // still dark: not again
-		{4 * time.Second, 80, 0, 0},                // light: clears
-		{5 * time.Second, 0.2, 0, 7 * time.Second}, // dark again: waits from now
-		{6 * time.Second, 80, 0, 0},                // light before 2s: no
-		{7 * time.Second, 0.2, 0, 9 * time.Second},
-		{9 * time.Second, 0.2, 1, 0},
+		{0, 0.2, "", 2 * time.Second},
+		{time.Second, 0.3, "", 2 * time.Second},
+		{2 * time.Second, 0.1, on, 0},               // dark for 2s: on, once
+		{3 * time.Second, 0.4, "", 0},               // still dark, another level: not again
+		{4 * time.Second, 20, "", 0},                // between: neither
+		{5 * time.Second, 0.2, "", 7 * time.Second}, // dark again: waits from now
+		{6 * time.Second, 20, "", 0},                // lighter before 2s: no
+		{7 * time.Second, 80, "", 9 * time.Second},
+		{8 * time.Second, 90, "", 9 * time.Second},
+		{9 * time.Second, 85, off, 0}, // bright for 2s: off, once
+		{10 * time.Second, 95, "", 0},
 	} {
 		if got := run(c.at, c.lux); got != c.told {
-			t.Errorf("at %v (%v lux): told %d, want %d", c.at, c.lux, got, c.told)
+			t.Errorf("at %v (%v lux): told %q, want %q", c.at, c.lux, got, c.told)
 		}
 		due, waiting := mem.Due("dark")
 		want := time.Date(2026, 12, 29, 20, 0, 0, 0, time.UTC).Add(c.due)
@@ -106,7 +114,7 @@ func TestForTime(t *testing.T) {
 			t.Errorf("at %v: due %v %v, want %v", c.at, due, waiting, c.due)
 		}
 	}
-	if err := r.Run(ctx, nil, &fake{}); err == nil || !strings.Contains(err.Error(), "reading") {
+	if err := r.Run(ctx, nil, &fake{}); err == nil || !strings.Contains(err.Error(), "light") {
 		t.Errorf("run without the event's reading: %v", err)
 	}
 	for _, bad := range []string{`"0s"`, `"2"`, `"1d"`, `"2 s"`} {
