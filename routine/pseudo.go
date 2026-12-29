@@ -11,6 +11,13 @@ import (
 // the stored form, one part per step, so nothing in it is lost or added.
 func (r *Routine) Pseudo() string {
 	var parts []string
+	if r.When != "" {
+		w := "when " + r.When
+		if r.WhenAs != "event" {
+			w += " as " + r.WhenAs
+		}
+		parts = append(parts, w)
+	}
 	if r.every != "" {
 		parts = append(parts, "time.every "+r.every)
 	}
@@ -42,7 +49,9 @@ func (r *Routine) part(s step) string {
 		return "flow.give " + say(s.give)
 	case s.cond != nil:
 		p := "flow.if " + sayCond(s.cond)
-		if s.once != "" {
+		if s.onceIf {
+			p += " once"
+		} else if s.once != "" {
 			p += " once " + s.once
 		}
 		p += " " + r.block(s.then)

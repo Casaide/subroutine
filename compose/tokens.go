@@ -51,6 +51,13 @@ func (d Draft) TokensInside(cat *routine.Catalog, cursor string, in Inside) []To
 		out = append(out, Tok{Text: "time.", Kind: "cat", Step: "start", Hue: "time"}, Tok{Text: "every", Kind: "name", Step: "start", Hue: "time"},
 			Tok{Text: d.Every, Kind: "value", Step: "start", Field: "every", Hue: "time"})
 	}
+	if d.When != "" {
+		out = append(out, Tok{Text: "when", Kind: "name", Step: "start", Hue: "time"},
+			Tok{Text: d.When, Kind: "value", Step: "start", Field: "when", Hue: "time"})
+		if d.As != "" && d.As != "event" {
+			out = append(out, Tok{Text: "as", Kind: "word", Step: "start"}, Tok{Text: d.As, Kind: "value", Step: "start", Field: "as"})
+		}
+	}
 	out = append(out, d.list(cat, d.Steps, "", cursor)...)
 	return out
 }
@@ -147,7 +154,7 @@ func (d Draft) step(cat *routine.Catalog, s Step, path, cursor string) []Tok {
 		}
 		if s["once"] != nil {
 			out = append(out, word("once"))
-			if d.pipes[path] != "if" {
+			if d.pipes[path] != "if" && s["once"] != true {
 				out = append(out, val("once", s["once"]))
 			}
 		}

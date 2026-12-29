@@ -74,7 +74,10 @@ func (l *linter) walk(steps []step, top, guarded bool) {
 		if s.isRep && !l.world(s.repeat) {
 			l.say(s.path, "the repeat reads nothing from the world, so its until never changes: only the step budget ends it")
 		}
-		if s.cond != nil && s.once == "" && l.r.Every > 0 && (l.acts(s.then) || l.acts(s.els)) {
+		if s.cond != nil && !s.onced() && l.r.When != "" && (l.acts(s.then) || l.acts(s.els)) {
+			l.say(s.path, "acts on every %s while this holds: add once to act when it turns true", l.r.When)
+		}
+		if s.cond != nil && !s.onced() && l.r.Every > 0 && (l.acts(s.then) || l.acts(s.els)) {
 			l.say(s.path, "acts every %s while this holds: add once to act when it turns true", l.r.every)
 		}
 		l.walk(s.then, false, true)

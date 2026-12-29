@@ -22,6 +22,8 @@ type Step = map[string]any
 type Draft struct {
 	Title string `json:"t,omitempty"`
 	Every string `json:"e,omitempty"` // start: every, or "" for by hand
+	When  string `json:"w,omitempty"` // start: the event it runs on each time, or ""
+	As    string `json:"a,omitempty"` // what the event's reading is called in the steps; "" is "event"
 	On    string `json:"o,omitempty"` // offered on every item of this entity, as a press on its card
 	Item  string `json:"i,omitempty"` // what that item is called in the steps
 	Steps []any  `json:"s,omitempty"`
@@ -74,6 +76,13 @@ func (d Draft) Source() []byte {
 	m := map[string]any{"name": d.Name(), "title": cmpOr(d.Title, "Draft"), "steps": cmpSteps(d.Steps)}
 	if d.Every != "" {
 		m["start"] = map[string]any{"every": d.Every}
+	}
+	if d.When != "" {
+		when := map[string]any{"event": d.When}
+		if d.As != "" && d.As != "event" {
+			when["as"] = d.As
+		}
+		m["start"] = map[string]any{"when": when}
 	}
 	if d.On != "" {
 		m["on"], m["item"] = d.On, cmpOr(d.Item, "item")
@@ -262,6 +271,6 @@ func (d Draft) Backspace(cursor string) (Draft, string) {
 		return d, strings.Join(parts[:len(parts)-2], ".")
 	}
 	c := d.clone()
-	c.Every = ""
+	c.Every, c.When, c.As = "", "", ""
 	return c, "0"
 }

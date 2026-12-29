@@ -20,7 +20,9 @@ verbs: {
 	"task.create": {title: "Add", tier: "act", params: {list: string, title: string}}
 	"notice.tell": {title: "Tell", tier: "act", params: {title: string}}
 	"phone.vibrate": {title: "Vibrate", tier: "act", params: {ms: int}}
-}`
+	"radio.light": {title: "Light", tier: "read", result: "light", params: {}}
+}
+events: light: {title: "Light changed", read: "radio.light"}`
 
 func catalog(t *testing.T) *routine.Catalog {
 	t.Helper()
@@ -297,5 +299,52 @@ func TestEachPipe(t *testing.T) {
 	}
 	if again := String(cat, d); !strings.Contains(again, text) {
 		t.Errorf("printed back: %s", again)
+	}
+}
+
+// when <event> as <name> starts a draft on an event, and for takes a time as well as runs;
+// both read back the same, and as the routine file says them.
+func TestWhenForTimeRoundTrip(t *testing.T) {
+	cat := catalog(t)
+	text := `title "Torch by light" › takes dark, bright › when radios.light as light › flow.if $light.lux < $dark for 2s once { phone.vibrate ms: 200 } › flow.if $light.lux > $bright for 2s once { phone.vibrate ms: 50 }`
+	d, _, errs := Parse(cat, text)
+	if len(errs) > 0 {
+		t.Fatalf("%v", errs)
+	}
+	if d.When != "radios.light" || d.As != "light" {
+		t.Errorf("when = %q as %q", d.When, d.As)
+	}
+	if st, _ := d.Steps[0].(map[string]any); st["for"] != "2s" || st["once"] != true {
+		t.Errorf("for = %#v, once = %#v", st["for"], st["once"])
+	}
+	if again := String(cat, d); again != text {
+		t.Errorf("doesn't read back:\n%s\n%s", text, again)
+	}
+	src := string(d.Source())
+	for _, want := range []string{`when: {`, `event: "radios.light"`, `as: "light"`, `for: "2s"`, `once: true`} {
+		if !strings.Contains(src, want) {
+			t.Errorf("source lacks %s:\n%s", want, src)
+		}
+	}
+	if _, err := cat.Load(d.Source()); err != nil {
+		t.Errorf("source doesn't load: %v\n%s", err, src)
+	}
+	back, err := compose.FromSource(d.Source())
+	back.Params = d.Params // they come back sorted
+	if err != nil || String(cat, back) != text {
+		t.Errorf("from the file: %v\n%s", err, String(cat, back))
+	}
+	// as left out is "event", and isn't printed
+	plain, _, errs := Parse(cat, `when radios.light › phone.vibrate ms: $event.lux`)
+	if len(errs) > 0 || plain.When != "radios.light" || plain.As != "" {
+		t.Errorf("plain when: %+v %v", plain, errs)
+	}
+	if got := String(cat, plain); !strings.HasPrefix(got, "when radios.light › ") || strings.Contains(got, " as ") {
+		t.Errorf("printed: %s", got)
+	}
+	for _, bad := range []string{"when", "when radios.light as", "radio.scan › flow.if $scan.devices empty for 2x { }"} {
+		if _, _, errs := Parse(cat, bad); len(errs) == 0 {
+			t.Errorf("read: %s", bad)
+		}
 	}
 }
