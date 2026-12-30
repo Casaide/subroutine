@@ -21,11 +21,13 @@ type Step = map[string]any
 // Draft is a routine being composed.
 type Draft struct {
 	Title string `json:"t,omitempty"`
-	Every string `json:"e,omitempty"` // start: every, or "" for by hand
-	When  string `json:"w,omitempty"` // start: the event it runs on each time, or ""
-	As    string `json:"a,omitempty"` // what the event's reading is called in the steps; "" is "event"
-	On    string `json:"o,omitempty"` // offered on every item of this entity, as a press on its card
-	Item  string `json:"i,omitempty"` // what that item is called in the steps
+	Every string `json:"e,omitempty"`  // start: every, or "" for by hand
+	At    string `json:"at,omitempty"` // start: the time of day it runs, "7:30", or ""
+	Days  string `json:"dy,omitempty"` // with At: "weekdays", "weekends", "mon,wed"; "" every day
+	When  string `json:"w,omitempty"`  // start: the event it runs on each time, or ""
+	As    string `json:"a,omitempty"`  // what the event's reading is called in the steps; "" is "event"
+	On    string `json:"o,omitempty"`  // offered on every item of this entity, as a press on its card
+	Item  string `json:"i,omitempty"`  // what that item is called in the steps
 	Steps []any  `json:"s,omitempty"`
 	// Params are the names a routine file takes ($n), so its steps can read them.
 	Params []string `json:"p,omitempty"`
@@ -76,6 +78,13 @@ func (d Draft) Source() []byte {
 	m := map[string]any{"name": d.Name(), "title": cmpOr(d.Title, "Draft"), "steps": cmpSteps(d.Steps)}
 	if d.Every != "" {
 		m["start"] = map[string]any{"every": d.Every}
+	}
+	if d.At != "" {
+		at := map[string]any{"at": d.At}
+		if d.Days != "" {
+			at["days"] = d.Days
+		}
+		m["start"] = at
 	}
 	if d.When != "" {
 		when := map[string]any{"event": d.When}
@@ -271,6 +280,6 @@ func (d Draft) Backspace(cursor string) (Draft, string) {
 		return d, strings.Join(parts[:len(parts)-2], ".")
 	}
 	c := d.clone()
-	c.Every, c.When, c.As = "", "", ""
+	c.Every, c.At, c.Days, c.When, c.As = "", "", "", "", ""
 	return c, "0"
 }

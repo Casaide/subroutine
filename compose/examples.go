@@ -60,6 +60,8 @@ func FromSource(src []byte) (Draft, error) {
 	}
 	d := Draft{Title: f.Title, Steps: f.Steps, On: f.On, Item: f.Item}
 	d.Every, _ = f.Start["every"].(string)
+	d.At, _ = f.Start["at"].(string)
+	d.Days, _ = f.Start["days"].(string)
 	when, _ := f.Start["when"].(map[string]any)
 	d.When, _ = when["event"].(string)
 	d.As, _ = when["as"].(string)

@@ -329,6 +329,8 @@ type Routine struct {
 	ids    string        // a filter's ref to the ids it keeps
 	Every  time.Duration // start: how often it runs by itself, or 0
 	every  string        // as written: "15m"
+	At     string        // start: the time of day it runs by itself ("7:30"), or ""
+	Days   string        // with At: "weekdays", "weekends", "mon,wed"; "" is every day
 	When   string        // start: the event it runs on each time it fires, or ""
 	WhenAs string        // what the event's reading is called in its steps: "event" by default
 
@@ -372,9 +374,11 @@ func (c *Catalog) build(f *ast.File, lib *Set) (*Routine, error) {
 	if e, err := v.LookupPath(cue.ParsePath("start.every")).String(); err == nil {
 		r.Every, r.every = every(e), e
 	}
-	if v.LookupPath(cue.ParsePath("start.every")).Exists() && v.LookupPath(cue.ParsePath("start.when")).Exists() {
-		return nil, fmt.Errorf("routine %s: when and time.every can't both start it", r.Name)
+	if err := oneStart(r.Name, v); err != nil {
+		return nil, err
 	}
+	r.At, _ = v.LookupPath(cue.ParsePath("start.at")).String()
+	r.Days, _ = v.LookupPath(cue.ParsePath("start.days")).String()
 	if e, err := v.LookupPath(cue.ParsePath("start.when.event")).String(); err == nil {
 		r.When, r.WhenAs = e, "event"
 		if a, err := v.LookupPath(cue.ParsePath("start.when.as")).String(); err == nil {
@@ -679,6 +683,25 @@ func (r *Routine) CanRemove() bool { return r.Place == "collection" && len(r.rem
 // Brought are the routines the adapters bring, by "<adapter>/<name>.cue": each loads, like
 // any routine, while the adapters it calls are here.
 func (c *Catalog) Brought() map[string][]byte { return c.brought }
+
+// oneStart refuses a routine that more than one start would run (when, time.every,
+// time.at), and days without a time to run at.
+func oneStart(name string, v cue.Value) error {
+	words := map[string]string{"when": "when", "every": "time.every", "at": "time.at"}
+	var on []string
+	for _, k := range []string{"when", "every", "at"} {
+		if v.LookupPath(cue.ParsePath("start." + k)).Exists() {
+			on = append(on, words[k])
+		}
+	}
+	if len(on) > 1 {
+		return fmt.Errorf("routine %s: %s can't both start it", name, strings.Join(on, " and "))
+	}
+	if v.LookupPath(cue.ParsePath("start.days")).Exists() && !v.LookupPath(cue.ParsePath("start.at")).Exists() {
+		return fmt.Errorf("routine %s: days go with a time: time.at 7:30 weekdays", name)
+	}
+	return nil
+}
 
 // every reads a start's "15m", "2h" or "1d"; the schema has checked its form.
 func every(s string) time.Duration {

@@ -37,6 +37,9 @@ func Print(cat *routine.Catalog, d compose.Draft) diag.Source {
 	if d.Every != "" {
 		head = append(head, "time.every "+d.Every)
 	}
+	if d.At != "" {
+		head = append(head, strings.TrimSpace("time.at "+d.At+" "+strings.ReplaceAll(d.Days, ",", " ")))
+	}
 	if d.On != "" {
 		head = append(head, "on "+d.On+" as "+cmpOr(d.Item, "item"))
 	}

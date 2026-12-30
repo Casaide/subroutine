@@ -51,6 +51,13 @@ func (d Draft) TokensInside(cat *routine.Catalog, cursor string, in Inside) []To
 		out = append(out, Tok{Text: "time.", Kind: "cat", Step: "start", Hue: "time"}, Tok{Text: "every", Kind: "name", Step: "start", Hue: "time"},
 			Tok{Text: d.Every, Kind: "value", Step: "start", Field: "every", Hue: "time"})
 	}
+	if d.At != "" {
+		out = append(out, Tok{Text: "time.", Kind: "cat", Step: "start", Hue: "time"}, Tok{Text: "at", Kind: "name", Step: "start", Hue: "time"},
+			Tok{Text: d.At, Kind: "value", Step: "start", Field: "at", Hue: "time"})
+		if d.Days != "" {
+			out = append(out, Tok{Text: d.Days, Kind: "value", Step: "start", Field: "days", Hue: "time"})
+		}
+	}
 	if d.When != "" {
 		out = append(out, Tok{Text: "when", Kind: "name", Step: "start", Hue: "time"},
 			Tok{Text: d.When, Kind: "value", Step: "start", Field: "when", Hue: "time"})

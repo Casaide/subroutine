@@ -21,6 +21,9 @@ func (r *Routine) Pseudo() string {
 	if r.every != "" {
 		parts = append(parts, "time.every "+r.every)
 	}
+	if r.At != "" {
+		parts = append(parts, strings.TrimSpace("time.at "+r.At+" "+strings.ReplaceAll(r.Days, ",", " ")))
+	}
 	parts = append(parts, r.pseudo(r.steps))
 	return strings.Join(parts, " › ")
 }

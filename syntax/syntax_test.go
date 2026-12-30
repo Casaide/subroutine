@@ -348,3 +348,37 @@ func TestWhenForTimeRoundTrip(t *testing.T) {
 		}
 	}
 }
+
+// time.at starts a draft at a time of day, on the days given or every day; it reads back
+// the same, and as the routine file says it.
+func TestTimeAtRoundTrip(t *testing.T) {
+	cat := catalog(t)
+	for _, c := range []struct{ text, at, days string }{
+		{`title "Morning" › time.at 7:30 weekdays › phone.vibrate ms: 200`, "7:30", "weekdays"},
+		{`title "Late" › time.at 22:05 › phone.vibrate ms: 50`, "22:05", ""},
+		{`title "Weekend" › time.at 6:00 sat sun › phone.vibrate ms: 50`, "6:00", "sat,sun"},
+	} {
+		d, _, errs := Parse(cat, c.text)
+		if len(errs) > 0 {
+			t.Fatalf("%s: %v", c.text, errs)
+		}
+		if d.At != c.at || d.Days != c.days {
+			t.Errorf("%s: at %q days %q", c.text, d.At, d.Days)
+		}
+		if again := String(cat, d); again != c.text {
+			t.Errorf("doesn't read back:\n%s\n%s", c.text, again)
+		}
+		if _, err := cat.Load(d.Source()); err != nil {
+			t.Errorf("source doesn't load: %v\n%s", err, d.Source())
+		}
+		back, err := compose.FromSource(d.Source())
+		if err != nil || String(cat, back) != c.text {
+			t.Errorf("from the file: %v\n%s", err, String(cat, back))
+		}
+	}
+	for _, bad := range []string{"time.at", "time.at 7", "time.at 25:00", "time.at seven", "time.at 7:30 weekdays sat"} {
+		if _, _, errs := Parse(cat, bad); len(errs) == 0 {
+			t.Errorf("read: %s", bad)
+		}
+	}
+}

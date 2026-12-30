@@ -250,11 +250,15 @@ package helm
 	remove?: [...#Step]
 	// ids, for a filter: the ids of the items it keeps, read once its steps have run.
 	ids?: #Ref
-	// start makes the routine run by itself: every so often ("15m", "2h", "1d"), or when an
-	// event fires (when: {event: "sensors.light", as: "light"}), with the event's reading
-	// named by as ("event" when not given). One or the other, not both (the loader says so).
+	// start makes the routine run by itself: every so often ("15m", "2h", "1d"), at a time
+	// of day (at: "7:30", on days: "weekdays", "weekends" or "mon,wed"; every day when not
+	// given), or when an event fires (when: {event: "sensors.light", as: "light"}), with the
+	// event's reading named by as ("event" when not given). Only one of them (the loader
+	// says so).
 	start?: {
 		every?: =~"^[1-9][0-9]*[mhd]$"
+		at?:    =~"^([01]?[0-9]|2[0-3]):[0-5][0-9]$"
+		days?:  "weekdays" | "weekends" | =~"^(mon|tue|wed|thu|fri|sat|sun)(,(mon|tue|wed|thu|fri|sat|sun))*$"
 		when?: {
 			event!: #VerbID
 			as?:    #Name
