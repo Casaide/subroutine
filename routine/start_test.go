@@ -3,6 +3,7 @@ package routine
 import (
 	"context"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 )
@@ -170,6 +171,24 @@ func TestForNRuns(t *testing.T) {
 	} {
 		if _, err := catalog(t).Load([]byte(bad)); err == nil {
 			t.Errorf("loaded: %s", bad)
+		}
+	}
+}
+
+// A routine can start at a time of day, on some days; only one start may run it, and days
+// need a time.
+func TestStartAt(t *testing.T) {
+	r := load(t, `name: "morning", title: "Morning", start: {at: "7:30", days: "weekdays"}, steps: [{call: "volume.list"}]`)
+	if r.At != "7:30" || r.Days != "weekdays" {
+		t.Errorf("at %q days %q", r.At, r.Days)
+	}
+	if p := r.Pseudo(); !strings.HasPrefix(p, "time.at 7:30 weekdays › ") {
+		t.Errorf("pseudo: %s", p)
+	}
+	for _, bad := range []string{`{at: "24:00"}`, `{at: "7.30"}`, `{at: "7:30", days: "someday"}`, `{days: "weekdays"}`, `{at: "7:30", every: "1d"}`} {
+		src := `name: "x", title: "X", start: ` + bad + `, steps: [{call: "volume.list"}]`
+		if _, err := catalog(t).Load([]byte(src)); err == nil {
+			t.Errorf("start %s loaded", bad)
 		}
 	}
 }

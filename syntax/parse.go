@@ -104,6 +104,14 @@ func lex(text string) []tok {
 	return out
 }
 
+// atRE is a time of day as time.at takes it, and daysRE the days it may follow with; the
+// same forms the routine schema allows.
+var (
+	atRE   = regexp.MustCompile(`^([01]?[0-9]|2[0-3]):[0-5][0-9]$`)
+	daysRE = regexp.MustCompile(`^(weekdays|weekends|(mon|tue|wed|thu|fri|sat|sun)(,(mon|tue|wed|thu|fri|sat|sun))*)$`)
+	dayRE  = regexp.MustCompile(`^(weekdays|weekends|mon|tue|wed|thu|fri|sat|sun)$`)
+)
+
 // namedRE is name=value written as one word, as in `sub run 'list.sort field=rssi'`; not
 // == or a comparison.
 var namedRE = regexp.MustCompile(`^([a-zA-Z_][a-zA-Z0-9_]*)=([^=]|$)`)
@@ -204,6 +212,32 @@ func (p *parser) header(t tok) bool {
 			return true
 		}
 		p.d.Every = v.s
+		return true
+	case "time.at":
+		if len(p.d.Steps) > 0 {
+			return false
+		}
+		p.i++
+		v, ok := p.next()
+		if !ok || v.kind != "word" || !atRE.MatchString(v.s) {
+			p.fail(t, "time.at takes a time of day, e.g. 7:30")
+			return true
+		}
+		p.d.At, p.d.Days = v.s, ""
+		// the days follow as words: weekdays, weekends, or day names (time.at 9:00 sat sun)
+		var days []string
+		for {
+			n, ok := p.peek()
+			if !ok || n.kind != "word" || !dayRE.MatchString(n.s) {
+				break
+			}
+			p.i++
+			days = append(days, n.s)
+		}
+		p.d.Days = strings.Join(days, ",")
+		if p.d.Days != "" && !daysRE.MatchString(p.d.Days) {
+			p.fail(t, "time.at takes weekdays, weekends, or day names: time.at 9:00 sat sun")
+		}
 		return true
 	case "when":
 		if len(p.d.Steps) > 0 {
